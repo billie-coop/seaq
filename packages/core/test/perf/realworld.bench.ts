@@ -12,7 +12,7 @@ import Fuse from 'fuse.js';
 import fuzzysort from 'fuzzysort';
 import lunr from 'lunr';
 import MiniSearch from 'minisearch';
-import { bench, describe } from 'vitest';
+import { describe, test } from 'vite-plus/test';
 import { seaq } from '../../src/index';
 import { data } from './common';
 
@@ -57,92 +57,134 @@ const queries = {
 
 describe('10K contacts - search only (index pre-built)', () => {
   describe('short query "na"', () => {
-    bench('seaq', () => {
-      seaq(ManyContacts, queries.short, { keys: ['givenName', 'familyName'] });
+    test('seaq', async ({ bench }) => {
+      await bench('seaq', () => {
+        seaq(ManyContacts, queries.short, { keys: ['givenName', 'familyName'] });
+      }).run();
     });
 
-    bench('seaq (no index)', () => {
-      seaq(ManyContacts, queries.short, { keys: ['givenName', 'familyName'], cache: false });
+    test('seaq (no index)', async ({ bench }) => {
+      await bench('seaq (no index)', () => {
+        seaq(ManyContacts, queries.short, { keys: ['givenName', 'familyName'], cache: false });
+      }).run();
     });
 
-    bench('fuse.js', () => {
-      fuseIndex.search(queries.short);
+    test('fuse.js', async ({ bench }) => {
+      await bench('fuse.js', () => {
+        fuseIndex.search(queries.short);
+      }).run();
     });
 
-    bench('fuzzysort', () => {
-      fuzzysort.go(queries.short, fuzzysortSnapshot);
+    test('fuzzysort', async ({ bench }) => {
+      await bench('fuzzysort', () => {
+        fuzzysort.go(queries.short, fuzzysortSnapshot);
+      }).run();
     });
 
-    bench('minisearch', () => {
-      miniSearchIndex.search(queries.short);
+    test('minisearch', async ({ bench }) => {
+      await bench('minisearch', () => {
+        miniSearchIndex.search(queries.short);
+      }).run();
     });
 
-    bench('lunr', () => {
-      lunrIndex.search(queries.short);
+    test('lunr', async ({ bench }) => {
+      await bench('lunr', () => {
+        lunrIndex.search(queries.short);
+      }).run();
     });
 
-    bench('ufuzzy', () => {
-      ufuzzyInstance.search(ufuzzyHaystack, queries.short);
+    test('ufuzzy', async ({ bench }) => {
+      await bench('ufuzzy', () => {
+        ufuzzyInstance.search(ufuzzyHaystack, queries.short);
+      }).run();
     });
   });
 
   describe('medium query "nath fe"', () => {
-    bench('seaq', () => {
-      seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'] });
+    test('seaq', async ({ bench }) => {
+      await bench('seaq', () => {
+        seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'] });
+      }).run();
     });
 
-    bench('seaq (no index)', () => {
-      seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'], cache: false });
+    test('seaq (no index)', async ({ bench }) => {
+      await bench('seaq (no index)', () => {
+        seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'], cache: false });
+      }).run();
     });
 
-    bench('fuse.js', () => {
-      fuseIndex.search(queries.medium);
+    test('fuse.js', async ({ bench }) => {
+      await bench('fuse.js', () => {
+        fuseIndex.search(queries.medium);
+      }).run();
     });
 
-    bench('fuzzysort', () => {
-      fuzzysort.go(queries.medium, fuzzysortSnapshot);
+    test('fuzzysort', async ({ bench }) => {
+      await bench('fuzzysort', () => {
+        fuzzysort.go(queries.medium, fuzzysortSnapshot);
+      }).run();
     });
 
-    bench('minisearch', () => {
-      miniSearchIndex.search(queries.medium);
+    test('minisearch', async ({ bench }) => {
+      await bench('minisearch', () => {
+        miniSearchIndex.search(queries.medium);
+      }).run();
     });
 
-    bench('lunr', () => {
-      lunrIndex.search(queries.medium);
+    test('lunr', async ({ bench }) => {
+      await bench('lunr', () => {
+        lunrIndex.search(queries.medium);
+      }).run();
     });
 
-    bench('ufuzzy', () => {
-      ufuzzyInstance.search(ufuzzyHaystack, queries.medium);
+    test('ufuzzy', async ({ bench }) => {
+      await bench('ufuzzy', () => {
+        ufuzzyInstance.search(ufuzzyHaystack, queries.medium);
+      }).run();
     });
   });
 
   describe('long query "natasha okeefe"', () => {
-    bench('seaq', () => {
-      seaq(ManyContacts, queries.long, { keys: ['givenName', 'familyName'] });
+    test('seaq', async ({ bench }) => {
+      await bench('seaq', () => {
+        seaq(ManyContacts, queries.long, { keys: ['givenName', 'familyName'] });
+      }).run();
     });
 
-    bench('seaq (no index)', () => {
-      seaq(ManyContacts, queries.long, { keys: ['givenName', 'familyName'], cache: false });
+    test('seaq (no index)', async ({ bench }) => {
+      await bench('seaq (no index)', () => {
+        seaq(ManyContacts, queries.long, { keys: ['givenName', 'familyName'], cache: false });
+      }).run();
     });
 
-    bench('fuse.js', () => {
-      fuseIndex.search(queries.long);
+    test('fuse.js', async ({ bench }) => {
+      await bench('fuse.js', () => {
+        fuseIndex.search(queries.long);
+      }).run();
     });
 
-    bench('fuzzysort', () => {
-      fuzzysort.go(queries.long, fuzzysortSnapshot);
+    test('fuzzysort', async ({ bench }) => {
+      await bench('fuzzysort', () => {
+        fuzzysort.go(queries.long, fuzzysortSnapshot);
+      }).run();
     });
 
-    bench('minisearch', () => {
-      miniSearchIndex.search(queries.long);
+    test('minisearch', async ({ bench }) => {
+      await bench('minisearch', () => {
+        miniSearchIndex.search(queries.long);
+      }).run();
     });
 
-    bench('lunr', () => {
-      lunrIndex.search(queries.long);
+    test('lunr', async ({ bench }) => {
+      await bench('lunr', () => {
+        lunrIndex.search(queries.long);
+      }).run();
     });
 
-    bench('ufuzzy', () => {
-      ufuzzyInstance.search(ufuzzyHaystack, queries.long);
+    test('ufuzzy', async ({ bench }) => {
+      await bench('ufuzzy', () => {
+        ufuzzyInstance.search(ufuzzyHaystack, queries.long);
+      }).run();
     });
   });
 });
@@ -151,96 +193,127 @@ describe('10K contacts - search only (index pre-built)', () => {
 describe('10K contacts - simulated typing (index pre-built)', () => {
   const keystrokes = ['n', 'na', 'nat', 'nata', 'natas', 'natash', 'natasha'];
 
-  bench('seaq', () => {
-    for (const query of keystrokes) {
-      seaq(ManyContacts, query, { keys: ['givenName', 'familyName'] });
-    }
+  test('seaq', async ({ bench }) => {
+    await bench('seaq', () => {
+      for (const query of keystrokes) {
+        seaq(ManyContacts, query, { keys: ['givenName', 'familyName'] });
+      }
+    }).run();
   });
 
-  bench('seaq (no index)', () => {
-    for (const query of keystrokes) {
-      seaq(ManyContacts, query, { keys: ['givenName', 'familyName'], cache: false });
-    }
+  test('seaq (no index)', async ({ bench }) => {
+    await bench('seaq (no index)', () => {
+      for (const query of keystrokes) {
+        seaq(ManyContacts, query, { keys: ['givenName', 'familyName'], cache: false });
+      }
+    }).run();
   });
 
-  bench('fuse.js', () => {
-    for (const query of keystrokes) {
-      fuseIndex.search(query);
-    }
+  test('fuse.js', async ({ bench }) => {
+    await bench('fuse.js', () => {
+      for (const query of keystrokes) {
+        fuseIndex.search(query);
+      }
+    }).run();
   });
 
-  bench('fuzzysort', () => {
-    for (const query of keystrokes) {
-      fuzzysort.go(query, fuzzysortSnapshot);
-    }
+  test('fuzzysort', async ({ bench }) => {
+    await bench('fuzzysort', () => {
+      for (const query of keystrokes) {
+        fuzzysort.go(query, fuzzysortSnapshot);
+      }
+    }).run();
   });
 
-  bench('minisearch', () => {
-    for (const query of keystrokes) {
-      miniSearchIndex.search(query);
-    }
+  test('minisearch', async ({ bench }) => {
+    await bench('minisearch', () => {
+      for (const query of keystrokes) {
+        miniSearchIndex.search(query);
+      }
+    }).run();
   });
 
-  bench('lunr', () => {
-    for (const query of keystrokes) {
-      lunrIndex.search(query);
-    }
+  test('lunr', async ({ bench }) => {
+    await bench('lunr', () => {
+      for (const query of keystrokes) {
+        lunrIndex.search(query);
+      }
+    }).run();
   });
 
-  bench('ufuzzy', () => {
-    for (const query of keystrokes) {
-      ufuzzyInstance.search(ufuzzyHaystack, query);
-    }
+  test('ufuzzy', async ({ bench }) => {
+    await bench('ufuzzy', () => {
+      for (const query of keystrokes) {
+        ufuzzyInstance.search(ufuzzyHaystack, query);
+      }
+    }).run();
   });
 });
 
 // Cold start - no pre-built index, user searches immediately
 describe('10K contacts - cold start (build + search)', () => {
-  bench('seaq', () => {
-    // cache: false — a truly cold scan (by default, repeating the same array
-    // would build and reuse an index)
-    seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'], cache: false });
+  test('seaq', async ({ bench }) => {
+    await bench('seaq', () => {
+      // cache: false — a truly cold scan (by default, repeating the same array
+      // would build and reuse an index)
+      seaq(ManyContacts, queries.medium, { keys: ['givenName', 'familyName'], cache: false });
+    }).run();
   });
 
-  bench('seaq (cache: true, fresh array)', () => {
-    // A new array each iteration, so the index is built every time
-    seaq(ManyContacts.slice(), queries.medium, { keys: ['givenName', 'familyName'], cache: true });
-  });
-
-  bench('fuse.js', () => {
-    const fuse = new Fuse(ManyContacts, { keys: ['givenName', 'familyName'] });
-    fuse.search(queries.medium);
-  });
-
-  bench('fuzzysort', () => {
-    // go() on raw objects prepares targets lazily and caches them; clear the
-    // cache so every iteration pays the prep cost
-    fuzzysort.cleanup();
-    fuzzysort.go(queries.medium, ManyContacts, { keys: ['givenName', 'familyName'] });
-  });
-
-  bench('minisearch', () => {
-    const ms = new MiniSearch({ fields: ['givenName', 'familyName'] });
-    ms.addAll(
-      ManyContacts.map((c, i) => ({ id: i, givenName: c.givenName, familyName: c.familyName })),
-    );
-    ms.search(queries.medium);
-  });
-
-  bench('lunr', () => {
-    const idx = lunr(function () {
-      this.field('givenName');
-      this.field('familyName');
-      ManyContacts.forEach((contact, i) => {
-        this.add({ id: i, givenName: contact.givenName, familyName: contact.familyName });
+  test('seaq (cache: true, fresh array)', async ({ bench }) => {
+    await bench('seaq (cache: true, fresh array)', () => {
+      // A new array each iteration, so the index is built every time
+      seaq(ManyContacts.slice(), queries.medium, {
+        keys: ['givenName', 'familyName'],
+        cache: true,
       });
-    });
-    idx.search(queries.medium);
+    }).run();
   });
 
-  bench('ufuzzy', () => {
-    const uf = new uFuzzy();
-    const haystack = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
-    uf.search(haystack, queries.medium);
+  test('fuse.js', async ({ bench }) => {
+    await bench('fuse.js', () => {
+      const fuse = new Fuse(ManyContacts, { keys: ['givenName', 'familyName'] });
+      fuse.search(queries.medium);
+    }).run();
+  });
+
+  test('fuzzysort', async ({ bench }) => {
+    await bench('fuzzysort', () => {
+      // go() on raw objects prepares targets lazily and caches them; clear the
+      // cache so every iteration pays the prep cost
+      fuzzysort.cleanup();
+      fuzzysort.go(queries.medium, ManyContacts, { keys: ['givenName', 'familyName'] });
+    }).run();
+  });
+
+  test('minisearch', async ({ bench }) => {
+    await bench('minisearch', () => {
+      const ms = new MiniSearch({ fields: ['givenName', 'familyName'] });
+      ms.addAll(
+        ManyContacts.map((c, i) => ({ id: i, givenName: c.givenName, familyName: c.familyName })),
+      );
+      ms.search(queries.medium);
+    }).run();
+  });
+
+  test('lunr', async ({ bench }) => {
+    await bench('lunr', () => {
+      const idx = lunr(function () {
+        this.field('givenName');
+        this.field('familyName');
+        ManyContacts.forEach((contact, i) => {
+          this.add({ id: i, givenName: contact.givenName, familyName: contact.familyName });
+        });
+      });
+      idx.search(queries.medium);
+    }).run();
+  });
+
+  test('ufuzzy', async ({ bench }) => {
+    await bench('ufuzzy', () => {
+      const uf = new uFuzzy();
+      const haystack = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
+      uf.search(haystack, queries.medium);
+    }).run();
   });
 });

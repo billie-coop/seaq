@@ -1,6 +1,6 @@
-import { bench, describe } from 'vitest';
-// @ts-expect-error - direct import from node_modules to avoid workspace resolution
-import { seaq as seaqV1 } from '../../../../node_modules/seaq-v1/dist/seaq.esm.js';
+// @ts-expect-error - seaq 1.x ships no types
+import { seaq as seaqV1 } from 'seaq-v1/dist/seaq.esm.js';
+import { describe, test } from 'vite-plus/test';
 import { type SeaqOptions, seaq } from '../../src/index';
 import { CONSECUTIVE_COUNT, data } from './common';
 
@@ -17,103 +17,145 @@ const bookKeys = ['title', 'author.firstName'];
 const stringArray = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
 
 describe('seaq v1 vs v2 - 10K contacts', () => {
-  bench('v1 (published)', () => {
-    seaqV1(ManyContacts, 'nath fe', contactKeys);
+  test('v1 (published)', async ({ bench }) => {
+    await bench('v1 (published)', () => {
+      seaqV1(ManyContacts, 'nath fe', contactKeys);
+    }).run();
   });
 
-  bench('v2', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+  test('v2', async ({ bench }) => {
+    await bench('v2', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+    }).run();
   });
 });
 
 describe('seaq - single search', () => {
-  bench('23-books', () => {
-    scan(Books, 'hi', { keys: bookKeys, fuzziness: 0 });
+  test('23-books', async ({ bench }) => {
+    await bench('23-books', () => {
+      scan(Books, 'hi', { keys: bookKeys, fuzziness: 0 });
+    }).run();
   });
 
-  bench('10,000-contacts', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+  test('10,000-contacts', async ({ bench }) => {
+    await bench('10,000-contacts', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+    }).run();
   });
 });
 
 describe('seaq - single search (no keys - string array)', () => {
-  bench('10,000-strings', () => {
-    scan(stringArray, 'nath fe', { fuzziness: 0 });
+  test('10,000-strings', async ({ bench }) => {
+    await bench('10,000-strings', () => {
+      scan(stringArray, 'nath fe', { fuzziness: 0 });
+    }).run();
   });
 });
 
 describe('seaq - single search (no keys - object array)', () => {
-  bench('10,000-contacts', () => {
-    scan(ManyContacts, 'nath fe', { fuzziness: 0 });
+  test('10,000-contacts', async ({ bench }) => {
+    await bench('10,000-contacts', () => {
+      scan(ManyContacts, 'nath fe', { fuzziness: 0 });
+    }).run();
   });
 });
 
 describe(`seaq - ${CONSECUTIVE_COUNT} consecutive searches`, () => {
-  bench('23-books', () => {
-    for (let index = 0; index < CONSECUTIVE_COUNT; index++) {
-      scan(Books, 'hi', { keys: bookKeys, fuzziness: 0 });
-    }
+  test('23-books', async ({ bench }) => {
+    await bench('23-books', () => {
+      for (let index = 0; index < CONSECUTIVE_COUNT; index++) {
+        scan(Books, 'hi', { keys: bookKeys, fuzziness: 0 });
+      }
+    }).run();
   });
 
-  bench('10,000-contacts', () => {
-    for (let index = 0; index < CONSECUTIVE_COUNT; index++) {
-      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
-    }
+  test('10,000-contacts', async ({ bench }) => {
+    await bench('10,000-contacts', () => {
+      for (let index = 0; index < CONSECUTIVE_COUNT; index++) {
+        scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+      }
+    }).run();
   });
 });
 
 describe('seaq - includeMatches overhead', () => {
-  bench('10K contacts - without includeMatches', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+  test('10K contacts - without includeMatches', async ({ bench }) => {
+    await bench('10K contacts - without includeMatches', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+    }).run();
   });
 
-  bench('10K contacts - with includeMatches', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0, includeMatches: true });
+  test('10K contacts - with includeMatches', async ({ bench }) => {
+    await bench('10K contacts - with includeMatches', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0, includeMatches: true });
+    }).run();
   });
 });
 
 describe('seaq - multi-word queries', () => {
-  bench('10K contacts - "nath fe" (fuzzy 0.2)', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0.2 });
+  test('10K contacts - "nath fe" (fuzzy 0.2)', async ({ bench }) => {
+    await bench('10K contacts - "nath fe" (fuzzy 0.2)', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0.2 });
+    }).run();
   });
 
-  bench('10K contacts - "natasha okeefe" (fuzzy 0.2)', () => {
-    scan(ManyContacts, 'natasha okeefe', { keys: contactKeys, fuzziness: 0.2 });
+  test('10K contacts - "natasha okeefe" (fuzzy 0.2)', async ({ bench }) => {
+    await bench('10K contacts - "natasha okeefe" (fuzzy 0.2)', () => {
+      scan(ManyContacts, 'natasha okeefe', { keys: contactKeys, fuzziness: 0.2 });
+    }).run();
   });
 
-  bench('10K contacts - "nath fe" (strict)', () => {
-    scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+  test('10K contacts - "nath fe" (strict)', async ({ bench }) => {
+    await bench('10K contacts - "nath fe" (strict)', () => {
+      scan(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+    }).run();
   });
 
-  bench('10K contacts - single word baseline "nath" (fuzzy 0.2)', () => {
-    scan(ManyContacts, 'nath', { keys: contactKeys, fuzziness: 0.2 });
+  test('10K contacts - single word baseline "nath" (fuzzy 0.2)', async ({ bench }) => {
+    await bench('10K contacts - single word baseline "nath" (fuzzy 0.2)', () => {
+      scan(ManyContacts, 'nath', { keys: contactKeys, fuzziness: 0.2 });
+    }).run();
   });
 });
 
 describe('seaq - top 10 results (slice vs limit)', () => {
-  bench('10,000-contacts - limit: Infinity, then slice(0,10)', () => {
-    scan(ManyContacts, 'na', {
-      keys: contactKeys,
-      fuzziness: 0,
-      limit: Number.POSITIVE_INFINITY,
-    }).slice(0, 10);
+  test('10,000-contacts - limit: Infinity, then slice(0,10)', async ({ bench }) => {
+    await bench('10,000-contacts - limit: Infinity, then slice(0,10)', () => {
+      scan(ManyContacts, 'na', {
+        keys: contactKeys,
+        fuzziness: 0,
+        limit: Number.POSITIVE_INFINITY,
+      }).slice(0, 10);
+    }).run();
   });
 
-  bench('10,000-contacts - limit: 10', () => {
-    scan(ManyContacts, 'na', { keys: contactKeys, fuzziness: 0, limit: 10 });
+  test('10,000-contacts - limit: 10', async ({ bench }) => {
+    await bench('10,000-contacts - limit: 10', () => {
+      scan(ManyContacts, 'na', { keys: contactKeys, fuzziness: 0, limit: 10 });
+    }).run();
   });
 });
 
 describe('seaq v1 vs v2 - 20K cities (2 keys: name, state)', () => {
   const cityKeys = ['name', 'state'];
   for (const q of ['san', 'new york', 'los ang']) {
-    bench(`v1 (published) - "${q}"`, () => {
-      seaqV1(Cities, q, cityKeys);
-    });
+    {
+      const _benchName = `v1 (published) - "${q}"`;
+      test(_benchName, async ({ bench }) => {
+        await bench(_benchName, () => {
+          seaqV1(Cities, q, cityKeys);
+        }).run();
+      });
+    }
 
-    bench(`v2 - "${q}"`, () => {
-      scan(Cities, q, { keys: cityKeys, fuzziness: 0 });
-    });
+    {
+      const _benchName2 = `v2 - "${q}"`;
+      test(_benchName2, async ({ bench }) => {
+        await bench(_benchName2, () => {
+          scan(Cities, q, { keys: cityKeys, fuzziness: 0 });
+        }).run();
+      });
+    }
   }
 });
 
@@ -124,19 +166,27 @@ describe('seaq - default options, index reused (typeahead on a static list)', ()
   seaq(Cities, 'x', { keys: ['name', 'state'] });
   seaq(Cities, 'x', { keys: ['name', 'state'] });
 
-  bench('10K contacts - "nath fe" (default fuzziness 0.2)', () => {
-    seaq(ManyContacts, 'nath fe', { keys: contactKeys });
+  test('10K contacts - "nath fe" (default fuzziness 0.2)', async ({ bench }) => {
+    await bench('10K contacts - "nath fe" (default fuzziness 0.2)', () => {
+      seaq(ManyContacts, 'nath fe', { keys: contactKeys });
+    }).run();
   });
 
-  bench('10K contacts - "nath fe" (fuzziness 0)', () => {
-    seaq(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+  test('10K contacts - "nath fe" (fuzziness 0)', async ({ bench }) => {
+    await bench('10K contacts - "nath fe" (fuzziness 0)', () => {
+      seaq(ManyContacts, 'nath fe', { keys: contactKeys, fuzziness: 0 });
+    }).run();
   });
 
-  bench('20K cities - "san" (default fuzziness 0.2)', () => {
-    seaq(Cities, 'san', { keys: ['name', 'state'] });
+  test('20K cities - "san" (default fuzziness 0.2)', async ({ bench }) => {
+    await bench('20K cities - "san" (default fuzziness 0.2)', () => {
+      seaq(Cities, 'san', { keys: ['name', 'state'] });
+    }).run();
   });
 
-  bench('20K cities - "san" (fuzziness 0)', () => {
-    seaq(Cities, 'san', { keys: ['name', 'state'], fuzziness: 0 });
+  test('20K cities - "san" (fuzziness 0)', async ({ bench }) => {
+    await bench('20K cities - "san" (fuzziness 0)', () => {
+      seaq(Cities, 'san', { keys: ['name', 'state'], fuzziness: 0 });
+    }).run();
   });
 });

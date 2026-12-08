@@ -2,7 +2,7 @@
  * How `keys` read values out of items: dot paths, arrays at any level,
  * numbers and booleans as strings, objects as JSON, null/undefined skipped.
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { seaq } from '../src/index';
 
 const person = {

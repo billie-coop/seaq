@@ -1,6 +1,6 @@
 import { Marked } from 'marked';
 import { useEffect, useRef, useState } from 'react';
-import readme from '../../../core/README.md?raw';
+import readme from '../../../../packages/core/README.md?raw';
 
 interface TocEntry {
   id: string;

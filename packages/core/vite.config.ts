@@ -1,4 +1,4 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vite-plus';
 
 export default defineConfig({
   test: {
@@ -10,5 +10,14 @@ export default defineConfig({
       reporter: ['text', 'json-summary'],
       thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },
+  },
+  pack: {
+    entry: ['src/index.ts'],
+    format: ['esm', 'cjs'],
+    dts: true,
+    fixedExtension: false,
+    clean: true,
+    sourcemap: true,
+    tsconfig: 'tsconfig.build.json',
   },
 });

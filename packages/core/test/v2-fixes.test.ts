@@ -7,7 +7,7 @@
  */
 import type { Contact } from '@seaq/test-data';
 import ManyContactsRaw from '@seaq/test-data/contacts-10k.json';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { seaq } from '../src/index';
 
 const ManyContacts = ManyContactsRaw as Contact[];

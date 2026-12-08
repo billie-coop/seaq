@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test } from 'vite-plus/test';
 import { seaq } from '../src/index';
 import { acronymCases, companies, places } from './fixtures/acronyms';
 

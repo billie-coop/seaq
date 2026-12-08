@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { lowercase, planQuery, scoreString } from '../src/score';
 
 /** Score one target the way seaq scores an item's search string. */
