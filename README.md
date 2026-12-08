@@ -68,7 +68,7 @@ Releases publish from GitHub Actions via [npm trusted publishing](https://docs.n
 2. Merge to `main`.
 3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default; when that passes, run it again with **dry-run** unticked.
 
-The workflow publishes the committed version and never bumps it. It refuses to run if the tag `v<version>` or the npm version already exists. Prereleases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`. Before publishing it strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, from the package, packs it with Bun and publishes the tarball with npm. Then it creates the GitHub release with generated notes.
+The workflow publishes the committed version and never bumps it. It refuses to run if the tag `v<version>` or the npm version already exists. Prereleases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`. Before publishing it strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, from the package, packs it with Bun, checks that no such version is left in the packed `package.json`, installs the tarball in an empty project and imports it, then publishes the tarball with npm. Then it creates the GitHub release with generated notes.
 
 ## License
 
