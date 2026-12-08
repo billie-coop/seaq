@@ -8,6 +8,9 @@ name: Release
 # Authenticates via npm trusted publishing (OIDC), no NPM_TOKEN. The trusted
 # publisher on npmjs.com for @billie-coop/seaq must be: owner billie-coop,
 # repo seaq, workflow release.yml, no environment.
+#
+# This workflow moves to a shared one in billie-coop/.github once that repo
+# exists, so every Billie Co-op library calls the same copy.
 
 on:
   workflow_dispatch:
@@ -42,37 +45,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup toolchain with Proto
-        uses: moonrepo/setup-toolchain@v0
-        with:
-          auto-install: true
-
-      - name: Get yarn cache directory
-        id: yarn-config
-        run: echo "CACHE_FOLDER=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
-        env:
-          YARN_ENABLE_GLOBAL_CACHE: 'false'
-
-      - name: Restore yarn cache
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.yarn-config.outputs.CACHE_FOLDER }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-modules-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-modules-
+      - name: Install Node and Bun with mise
+        uses: jdx/mise-action@v5
 
       - name: Install dependencies
-        run: yarn install --immutable
-        env:
-          YARN_ENABLE_GLOBAL_CACHE: 'false'
+        run: bun install --frozen-lockfile
 
       - name: Read version
         id: version
@@ -101,49 +78,44 @@ jobs:
             exit 1
           fi
 
-      - name: Type check
-        run: yarn ts-check
+      - name: Check, type check, test, coverage and build
+        run: bun run verify
 
-      - name: Lint
-        run: yarn check
-
-      - name: Test
-        run: yarn test
-
-      - name: Build
-        run: yarn build
-
-      # Node 24 ships npm 11, which trusted publishing (OIDC) requires. Set up
-      # after the build so proto's Node handles install/test, and this one
-      # (added to PATH last) handles publish.
+      # Bun can't publish with trusted publishing yet, so Bun packs and npm 11
+      # (which OIDC requires) publishes the tarball. Set up after the build so
+      # mise's Node handles install/test, and this one handles publish.
       - name: Setup Node.js for publishing
         uses: actions/setup-node@v6
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      # devDependencies use yarn's workspace: protocol, which npm can't parse
-      # and which must never reach the registry. The published package has no
-      # runtime dependencies, so drop the field entirely.
-      - name: Strip devDependencies
+      # devDependencies use Bun's workspace: and catalog: protocols, which must
+      # never reach the registry. The published package has no runtime
+      # dependencies, so drop the field entirely, then pack with Bun.
+      - name: Strip devDependencies and pack
+        id: pack
         working-directory: ${{ env.PACKAGE_DIR }}
         run: |
           npm --version
           npm pkg delete devDependencies
-          if grep -q 'workspace:' package.json; then
-            echo "::error::workspace: protocol still present in package.json"
+          if grep -qE 'workspace:|catalog:' package.json; then
+            echo "::error::workspace: or catalog: protocol still present in package.json"
             exit 1
           fi
+          mkdir -p "$RUNNER_TEMP/pack"
+          bun pm pack --destination "$RUNNER_TEMP/pack"
+          TARBALL=$(ls "$RUNNER_TEMP"/pack/*.tgz)
+          tar -tzf "$TARBALL"
+          echo "tarball=$TARBALL" >> $GITHUB_OUTPUT
 
       - name: Publish to npm (dry run)
         if: ${{ inputs.dry-run }}
-        working-directory: ${{ env.PACKAGE_DIR }}
-        run: npm publish --dry-run --access public --tag "${{ steps.version.outputs.dist-tag }}"
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --dry-run --access public --tag "${{ steps.version.outputs.dist-tag }}"
 
       - name: Publish to npm
         if: ${{ !inputs.dry-run }}
-        working-directory: ${{ env.PACKAGE_DIR }}
-        run: npm publish --provenance --access public --tag "${{ steps.version.outputs.dist-tag }}"
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --provenance --access public --tag "${{ steps.version.outputs.dist-tag }}"
 
       - name: Create GitHub release
         if: ${{ !inputs.dry-run }}

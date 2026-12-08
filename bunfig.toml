@@ -1,0 +1,5 @@
+[install]
+# Pin exact versions, and only install releases at least two weeks old
+# (a guard against compromised releases).
+exact = true
+minimumReleaseAge = 1209600

@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.options.json",
   "compilerOptions": {
     "jsx": "react-jsx",
+    "rootDir": "../..",
     "outDir": "./dist",
     "noEmit": true,
     "composite": false,
@@ -9,9 +10,9 @@
     "declarationMap": false,
     "emitDeclarationOnly": false,
     "paths": {
-      "@billie-coop/seaq": ["../core/src/index.ts"]
+      "@billie-coop/seaq": ["../../packages/core/src/index.ts"]
     }
   },
   "include": ["src"],
-  "references": [{ "path": "../test-data" }]
+  "references": [{ "path": "../../packages/test-data" }]
 }

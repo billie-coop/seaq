@@ -11,7 +11,7 @@
  *   characters the query contains,
  * - the fuzzy pruning bound never below a real score.
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { type SeaqOptions, type SeaqResult, seaq } from '../src/index';
 import {
   charMask,

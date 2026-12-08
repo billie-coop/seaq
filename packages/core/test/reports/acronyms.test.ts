@@ -3,7 +3,7 @@ import uFuzzy from '@leeoniya/ufuzzy';
 import Fuse from 'fuse.js';
 import fuzzysort from 'fuzzysort';
 import MiniSearch from 'minisearch';
-import { test } from 'vitest';
+import { test } from 'vite-plus/test';
 import { seaq } from '../../src/index';
 import { acronymCases } from '../fixtures/acronyms';
 

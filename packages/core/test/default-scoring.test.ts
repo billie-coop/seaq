@@ -3,7 +3,7 @@
  * swaps and any word order. Missing characters additionally need fuzziness
  * (the default 0.2) — strict mode (fuzziness 0) rejects them.
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { type SeaqResult, seaq } from '../src/index';
 
 const people = [

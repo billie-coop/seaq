@@ -1,6 +1,6 @@
 /**
  * The timing tables in WHY-SEAQ.md: medians of 80 runs after 20 warmup runs.
- * Run with `yarn workspace @billie-coop/seaq report test/reports/why-seaq.test.ts`.
+ * Run with `bun run report why-seaq`.
  */
 import uFuzzy from '@leeoniya/ufuzzy';
 import type { Contact } from '@seaq/test-data';
@@ -8,9 +8,9 @@ import Fuse from 'fuse.js';
 import fuzzysort from 'fuzzysort';
 import lunr from 'lunr';
 import MiniSearch from 'minisearch';
-import { describe, expect, test } from 'vitest';
-// @ts-expect-error - direct import from node_modules to avoid workspace resolution
-import { seaq as seaqV1 } from '../../../../node_modules/seaq-v1/dist/seaq.esm.js';
+// @ts-expect-error - seaq 1.x ships no types
+import { seaq as seaqV1 } from 'seaq-v1/dist/seaq.esm.js';
+import { describe, expect, test } from 'vite-plus/test';
 import { seaq } from '../../src/index';
 import { data } from '../perf/common';
 

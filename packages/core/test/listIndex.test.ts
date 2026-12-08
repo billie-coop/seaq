@@ -7,7 +7,7 @@ import type { City, Contact } from '@seaq/test-data';
 import Books from '@seaq/test-data/books.json';
 import Cities from '@seaq/test-data/cities.json';
 import Contacts from '@seaq/test-data/contacts-1k.json';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { type SeaqOptions, seaq } from '../src/index';
 
 const contacts = Contacts as Contact[];

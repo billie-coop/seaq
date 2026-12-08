@@ -1,7 +1,7 @@
 import type { Contact } from '@seaq/test-data';
 import ContactsRaw from '@seaq/test-data/contacts-1k.json';
 import ManyContactsRaw from '@seaq/test-data/contacts-10k.json';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import { type SeaqResult, seaq } from '../src/index';
 import { charMask } from '../src/score';
 

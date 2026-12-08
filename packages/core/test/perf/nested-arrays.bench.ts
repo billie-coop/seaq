@@ -6,7 +6,7 @@
  */
 import Fuse from 'fuse.js';
 import MiniSearch from 'minisearch';
-import { bench, describe } from 'vitest';
+import { describe, test } from 'vite-plus/test';
 import { seaq } from '../../src/index';
 
 interface Contact {
@@ -212,129 +212,177 @@ mini5K.addAll(flat5K);
 
 describe('Nested object search: company.name', () => {
   describe('1K contacts', () => {
-    bench('seaq (native nested)', () => {
-      seaq(contacts1K, 'Acme', { keys: ['company.name'] });
+    test('seaq (native nested)', async ({ bench }) => {
+      await bench('seaq (native nested)', () => {
+        seaq(contacts1K, 'Acme', { keys: ['company.name'] });
+      }).run();
     });
 
-    bench('fuse.js (native nested)', () => {
-      fuse1K.search('Acme');
+    test('fuse.js (native nested)', async ({ bench }) => {
+      await bench('fuse.js (native nested)', () => {
+        fuse1K.search('Acme');
+      }).run();
     });
 
-    bench('minisearch (pre-flattened)', () => {
-      mini1K.search('Acme');
+    test('minisearch (pre-flattened)', async ({ bench }) => {
+      await bench('minisearch (pre-flattened)', () => {
+        mini1K.search('Acme');
+      }).run();
     });
   });
 
   describe('5K contacts', () => {
-    bench('seaq (native nested)', () => {
-      seaq(contacts5K, 'Acme', { keys: ['company.name'] });
+    test('seaq (native nested)', async ({ bench }) => {
+      await bench('seaq (native nested)', () => {
+        seaq(contacts5K, 'Acme', { keys: ['company.name'] });
+      }).run();
     });
 
-    bench('fuse.js (native nested)', () => {
-      fuse5K.search('Acme');
+    test('fuse.js (native nested)', async ({ bench }) => {
+      await bench('fuse.js (native nested)', () => {
+        fuse5K.search('Acme');
+      }).run();
     });
 
-    bench('minisearch (pre-flattened)', () => {
-      mini5K.search('Acme');
+    test('minisearch (pre-flattened)', async ({ bench }) => {
+      await bench('minisearch (pre-flattened)', () => {
+        mini5K.search('Acme');
+      }).run();
     });
   });
 });
 
 describe('Array field search: emails.address', () => {
   describe('1K contacts', () => {
-    bench('seaq (native array traversal)', () => {
-      seaq(contacts1K, 'gmail', { keys: ['emails.address'] });
+    test('seaq (native array traversal)', async ({ bench }) => {
+      await bench('seaq (native array traversal)', () => {
+        seaq(contacts1K, 'gmail', { keys: ['emails.address'] });
+      }).run();
     });
 
-    bench('fuse.js (native array)', () => {
-      fuse1K.search('gmail');
+    test('fuse.js (native array)', async ({ bench }) => {
+      await bench('fuse.js (native array)', () => {
+        fuse1K.search('gmail');
+      }).run();
     });
 
-    bench('minisearch (pre-flattened email1+email2)', () => {
-      mini1K.search('gmail');
+    test('minisearch (pre-flattened email1+email2)', async ({ bench }) => {
+      await bench('minisearch (pre-flattened email1+email2)', () => {
+        mini1K.search('gmail');
+      }).run();
     });
   });
 
   describe('5K contacts', () => {
-    bench('seaq (native array traversal)', () => {
-      seaq(contacts5K, 'gmail', { keys: ['emails.address'] });
+    test('seaq (native array traversal)', async ({ bench }) => {
+      await bench('seaq (native array traversal)', () => {
+        seaq(contacts5K, 'gmail', { keys: ['emails.address'] });
+      }).run();
     });
 
-    bench('fuse.js (native array)', () => {
-      fuse5K.search('gmail');
+    test('fuse.js (native array)', async ({ bench }) => {
+      await bench('fuse.js (native array)', () => {
+        fuse5K.search('gmail');
+      }).run();
     });
 
-    bench('minisearch (pre-flattened)', () => {
-      mini5K.search('gmail');
+    test('minisearch (pre-flattened)', async ({ bench }) => {
+      await bench('minisearch (pre-flattened)', () => {
+        mini5K.search('gmail');
+      }).run();
     });
   });
 });
 
 describe('Deep nested: addresses.city', () => {
   describe('1K contacts', () => {
-    bench('seaq (native)', () => {
-      seaq(contacts1K, 'New York', { keys: ['addresses.city'] });
+    test('seaq (native)', async ({ bench }) => {
+      await bench('seaq (native)', () => {
+        seaq(contacts1K, 'New York', { keys: ['addresses.city'] });
+      }).run();
     });
 
-    bench('fuse.js (native)', () => {
-      new Fuse(contacts1K, { keys: ['addresses.city'] }).search('New York');
+    test('fuse.js (native)', async ({ bench }) => {
+      await bench('fuse.js (native)', () => {
+        new Fuse(contacts1K, { keys: ['addresses.city'] }).search('New York');
+      }).run();
     });
 
-    bench('minisearch (pre-flattened)', () => {
-      mini1K.search('New York');
+    test('minisearch (pre-flattened)', async ({ bench }) => {
+      await bench('minisearch (pre-flattened)', () => {
+        mini1K.search('New York');
+      }).run();
     });
   });
 });
 
 describe('Cold start with nested data (includes data prep)', () => {
   describe('1K contacts', () => {
-    bench('seaq (no prep needed)', () => {
-      // cache: false — cold; by default a repeated array gets indexed
-      seaq(contacts1K, 'Acme', { keys: ['company.name', 'emails.address'], cache: false });
+    test('seaq (no prep needed)', async ({ bench }) => {
+      await bench('seaq (no prep needed)', () => {
+        // cache: false — cold; by default a repeated array gets indexed
+        seaq(contacts1K, 'Acme', { keys: ['company.name', 'emails.address'], cache: false });
+      }).run();
     });
 
-    bench('fuse.js (index build)', () => {
-      const fuse = new Fuse(contacts1K, { keys: ['company.name', 'emails.address'] });
-      fuse.search('Acme');
+    test('fuse.js (index build)', async ({ bench }) => {
+      await bench('fuse.js (index build)', () => {
+        const fuse = new Fuse(contacts1K, { keys: ['company.name', 'emails.address'] });
+        fuse.search('Acme');
+      }).run();
     });
 
-    bench('minisearch (flatten + index)', () => {
-      const flat = flattenContacts(contacts1K);
-      const ms = new MiniSearch({ fields: ['companyName', 'email1', 'email2'] });
-      ms.addAll(flat);
-      ms.search('Acme');
+    test('minisearch (flatten + index)', async ({ bench }) => {
+      await bench('minisearch (flatten + index)', () => {
+        const flat = flattenContacts(contacts1K);
+        const ms = new MiniSearch({ fields: ['companyName', 'email1', 'email2'] });
+        ms.addAll(flat);
+        ms.search('Acme');
+      }).run();
     });
   });
 
   describe('5K contacts', () => {
-    bench('seaq (no prep needed)', () => {
-      seaq(contacts5K, 'Acme', { keys: ['company.name', 'emails.address'], cache: false });
+    test('seaq (no prep needed)', async ({ bench }) => {
+      await bench('seaq (no prep needed)', () => {
+        seaq(contacts5K, 'Acme', { keys: ['company.name', 'emails.address'], cache: false });
+      }).run();
     });
 
-    bench('fuse.js (index build)', () => {
-      const fuse = new Fuse(contacts5K, { keys: ['company.name', 'emails.address'] });
-      fuse.search('Acme');
+    test('fuse.js (index build)', async ({ bench }) => {
+      await bench('fuse.js (index build)', () => {
+        const fuse = new Fuse(contacts5K, { keys: ['company.name', 'emails.address'] });
+        fuse.search('Acme');
+      }).run();
     });
 
-    bench('minisearch (flatten + index)', () => {
-      const flat = flattenContacts(contacts5K);
-      const ms = new MiniSearch({ fields: ['companyName', 'email1', 'email2'] });
-      ms.addAll(flat);
-      ms.search('Acme');
+    test('minisearch (flatten + index)', async ({ bench }) => {
+      await bench('minisearch (flatten + index)', () => {
+        const flat = flattenContacts(contacts5K);
+        const ms = new MiniSearch({ fields: ['companyName', 'email1', 'email2'] });
+        ms.addAll(flat);
+        ms.search('Acme');
+      }).run();
     });
   });
 });
 
 describe('Multi-field nested search', () => {
-  bench('seaq: search name + company + city', () => {
-    // cache: false — cold, like the Fuse.js index built inside each iteration
-    seaq(contacts1K, 'John Acme', {
-      keys: ['name', 'company.name', 'addresses.city'],
-      cache: false,
-    });
+  test('seaq: search name + company + city', async ({ bench }) => {
+    await bench('seaq: search name + company + city', () => {
+      // cache: false — cold, like the Fuse.js index built inside each iteration
+      seaq(contacts1K, 'John Acme', {
+        keys: ['name', 'company.name', 'addresses.city'],
+        cache: false,
+      });
+    }).run();
   });
 
-  bench('fuse.js: search name + company + city', () => {
-    new Fuse(contacts1K, { keys: ['name', 'company.name', 'addresses.city'] }).search('John Acme');
+  test('fuse.js: search name + company + city', async ({ bench }) => {
+    await bench('fuse.js: search name + company + city', () => {
+      new Fuse(contacts1K, { keys: ['name', 'company.name', 'addresses.city'] }).search(
+        'John Acme',
+      );
+    }).run();
   });
 });
