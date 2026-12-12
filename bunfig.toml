@@ -3,6 +3,5 @@
 # (a guard against compromised releases).
 exact = true
 minimumReleaseAge = 1209600
-# Billie Co-op's own packages are excepted: charlotte, the release tool, is
-# pinned to a version we release ourselves.
+# charlotte is our own release tool, so it's excepted from the minimum age.
 minimumReleaseAgeExcludes = ["@billie-coop/charlotte"]
