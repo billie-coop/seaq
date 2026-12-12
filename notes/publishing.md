@@ -11,8 +11,16 @@
   (`npm:seaq@1.1.5`), so the playground can compare v1 and v2.
 - **Releases go through `.github/workflows/release.yml`** with npm trusted publishing (OIDC,
   no token) and provenance. Manual only, from `main`, dry run by default.
+- **Releases run through charlotte** (decided 2026-12-11 by Stephen, for every Billie Co-op
+  open-source repo, the way charlotte releases itself). Change files in `.charlotte/changes`
+  set the version and the changelog; charlotte cuts the `v<version>` tag and the GitHub
+  release, and records the npm and docs deploys in `.charlotte/deploys/seaq.json`. It starts
+  from 2.0.0 with the `v` tags it already has. The trusted publisher is unchanged: it still
+  names `release.yml`.
 - The docs deploy to GitHub Pages at `https://billie-coop.github.io/seaq/`
-  (`.github/workflows/docs.yml`, base `/seaq/`).
+  (`.github/workflows/docs.yml`, base `/seaq/`), built at the release tag by charlotte's
+  `docs` target, so they match what's on npm. Until 2026-12-11 they deployed on every push
+  to `main`.
 
 ## First release under the scoped name
 

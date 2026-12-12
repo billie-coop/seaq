@@ -62,13 +62,18 @@ bun run bench:save  # save benchmark JSON keyed by commit short SHA
 
 ## Releasing
 
-Releases publish from GitHub Actions via [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) — no npm token.
+Releases run through [charlotte](https://github.com/billie-coop/charlotte), Billie Co-op's release tool, and publish from GitHub Actions via [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), with provenance and no npm token. Its config, change files and deploy records are in `.charlotte/`.
 
-1. In a PR, bump `version` in `packages/core/package.json` (and the root `package.json` to match) and add a `packages/core/CHANGELOG.md` entry. Run `bun run verify` and `bun run pack:dry-run` to check what ships.
-2. Merge to `main`.
-3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default; when that passes, run it again with **dry-run** unticked.
+1. A pull request that changes `packages/core` adds a change file: `bun run charlotte add seaq:patch --note "…"` (`minor`, `major`, or `none` for a change users won't notice). The note is what users read in the changelog and the GitHub release. CI's **Change files** check fails without one. `bun run pack:dry-run` shows what ships.
+2. Merge to `main`. There's no version-bump pull request: charlotte cuts the version.
+3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default; when that passes, run it again with **dry-run** unticked. A major release also needs **major** ticked.
 
-The workflow publishes the committed version and never bumps it. It refuses to run if the tag `v<version>` or the npm version already exists. Prereleases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`. Before publishing it strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, from the package, packs it with Bun, checks that no such version is left in the packed `package.json`, installs the tarball in an empty project and imports it, then publishes the tarball with npm. Then it creates the GitHub release with generated notes.
+The workflow runs `verify`, then `charlotte version` (the version in `packages/core/package.json` and the root `package.json`, a `packages/core/CHANGELOG.md` section, the change files used up), `charlotte commit` and `charlotte push` (the release commit and its `v<version>` tag on `main`) and `charlotte release` (the GitHub release, with the changelog section as its notes). Then it deploys the release to its two targets, in `.charlotte/config.json`:
+
+- `npm` (`.github/scripts/publish-npm.sh`): strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, packs with Bun, checks that no such version is left in the packed `package.json`, installs the tarball in an empty project and imports it as ESM and CommonJS, then publishes it with npm. Pre-releases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`.
+- `docs` (`.github/scripts/deploy-docs.sh`): runs `docs.yml` at the release tag and waits, so the docs site and playground match what's on npm.
+
+charlotte records each deploy in `.charlotte/deploys/seaq.json` on `main`; deploy only through `bun run charlotte deploy`, or the record goes stale. `bun run charlotte status` shows the version, the next release and the pending change files.
 
 ## License
 

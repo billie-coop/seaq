@@ -1,0 +1,33 @@
+{
+  "forge": { "adapter": "github" },
+  "products": {
+    "seaq": {
+      "name": "seaq",
+      "description": "Zero-dependency fuzzy search: one function, no setup, no index to manage",
+      "tagPrefix": "v",
+      "paths": ["packages/core/**"],
+      "versionFiles": [
+        { "file": "packages/core/package.json", "format": "json" },
+        { "file": "package.json", "format": "json" }
+      ],
+      "changelog": "packages/core/CHANGELOG.md",
+      "deploy": {
+        "npm": {
+          "production": {
+            "adapter": "command",
+            "command": ["bash", ".github/scripts/publish-npm.sh"],
+            "from": "ci",
+            "rollback": "refuse"
+          }
+        },
+        "docs": {
+          "production": {
+            "adapter": "command",
+            "command": ["bash", ".github/scripts/deploy-docs.sh"],
+            "from": "anywhere"
+          }
+        }
+      }
+    }
+  }
+}
