@@ -13,6 +13,7 @@ Text search for JavaScript, published as `@billie-coop/seaq`. This repo follows 
 ## Commands
 
 mise pins Node and Bun (`mise.toml`); Bun installs and runs scripts.
+Run Bun through mise (mise activated in your shell, or `mise x -- bun …`): a global Bun can be the wrong version.
 
 ```bash
 bun install
