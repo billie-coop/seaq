@@ -11,9 +11,10 @@ name: Release
 # on main.
 #
 # Run it by hand from main: once as a dry run (the default), then with dry-run
-# unticked. The dry run cuts the release on the runner only, shows its diff,
-# and dry-runs each deploy (as far as `npm publish --dry-run`); it pushes
-# nothing.
+# unticked. The dry run cuts the release on the runner only (a test patch when
+# no change file is pending), shows its diff, checks the GitHub release
+# (charlotte-github release with CHARLOTTE_DRY_RUN) and dry-runs each deploy
+# (as far as `npm publish --dry-run`); it pushes nothing.
 #
 # npm publishes with trusted publishing (OIDC), no NPM_TOKEN. The trusted
 # publisher on npmjs.com must be: owner billie-coop, repo seaq, workflow
@@ -76,7 +77,7 @@ jobs:
       # the files charlotte wrote keep main green. Its tag matches the
       # @billie-coop/charlotte version in package.json.
       - name: Release
-        uses: billie-coop/charlotte/packages/charlotte/src/github/release@v0.2.0
+        uses: billie-coop/charlotte/packages/charlotte/src/github/release@v0.2.1
         with:
           product: seaq
           targets: npm docs

@@ -66,7 +66,7 @@ Releases run through [charlotte](https://github.com/billie-coop/charlotte), Bill
 
 1. A pull request that changes `packages/core` adds a change file: `bun run charlotte add seaq:patch --note "…"` (`minor`, `major`, or `none` for a change users won't notice). The note is what users read in the changelog and the GitHub release. CI's **Change files** check fails without one. `bun run pack:dry-run` shows what ships.
 2. Merge to `main`. There's no version-bump pull request: charlotte cuts the version.
-3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default; when that passes, run it again with **dry-run** unticked. A major release also needs **major** ticked.
+3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default, which pushes and publishes nothing; with no change file pending it cuts a test patch, so a change to the release setup alone can be tried from its branch. When that passes, run it again with **dry-run** unticked. A major release also needs **major** ticked.
 
 The workflow runs charlotte's release action: `verify`, then `charlotte version` (the version in `packages/core/package.json` and the root `package.json`, a `packages/core/CHANGELOG.md` section, the change files used up), `charlotte commit` and `charlotte push` (the release commit and its `v<version>` tag on `main`) and `charlotte release` (the GitHub release, with the changelog section as its notes). Then it deploys the release to its two targets, in `.charlotte/config.json`:
 
