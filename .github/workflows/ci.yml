@@ -65,6 +65,6 @@ jobs:
       # charlotte's check action; its tag matches the @billie-coop/charlotte
       # version in package.json.
       - name: Check change files
-        uses: billie-coop/charlotte/packages/charlotte/src/github/check@v0.2.0
+        uses: billie-coop/charlotte/packages/charlotte/src/github/check@v0.2.1
         with:
           charlotte: bun run charlotte
