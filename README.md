@@ -68,10 +68,10 @@ Releases run through [charlotte](https://github.com/billie-coop/charlotte), Bill
 2. Merge to `main`. There's no version-bump pull request: charlotte cuts the version.
 3. Run the **Release** workflow (`.github/workflows/release.yml`) from `main`. It's a dry run by default; when that passes, run it again with **dry-run** unticked. A major release also needs **major** ticked.
 
-The workflow runs `verify`, then `charlotte version` (the version in `packages/core/package.json` and the root `package.json`, a `packages/core/CHANGELOG.md` section, the change files used up), `charlotte commit` and `charlotte push` (the release commit and its `v<version>` tag on `main`) and `charlotte release` (the GitHub release, with the changelog section as its notes). Then it deploys the release to its two targets, in `.charlotte/config.json`:
+The workflow runs charlotte's release action: `verify`, then `charlotte version` (the version in `packages/core/package.json` and the root `package.json`, a `packages/core/CHANGELOG.md` section, the change files used up), `charlotte commit` and `charlotte push` (the release commit and its `v<version>` tag on `main`) and `charlotte release` (the GitHub release, with the changelog section as its notes). Then it deploys the release to its two targets, in `.charlotte/config.json`:
 
-- `npm` (`.github/scripts/publish-npm.sh`): strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, packs with Bun, checks that no such version is left in the packed `package.json`, installs the tarball in an empty project and imports it as ESM and CommonJS, then publishes it with npm. Pre-releases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`.
-- `docs` (`.github/scripts/deploy-docs.sh`): runs `docs.yml` at the release tag and waits, so the docs site and playground match what's on npm.
+- `npm` (charlotte's `charlotte-npm publish`): builds the package, strips `devDependencies`, which use Bun's `workspace:` and `catalog:` protocols, packs with Bun, checks that no such version is left in the packed `package.json`, installs the tarball in an empty project, imports it as ESM and CommonJS and checks that both give the `seaq` function, then publishes it with npm. Pre-releases (`x.y.z-rc.1`) go to the `next` dist-tag and stable versions to `latest`.
+- `docs` (charlotte's `charlotte-github run-workflow`): runs `docs.yml` at the release tag and waits, so the docs site and playground match what's on npm.
 
 charlotte records each deploy in `.charlotte/deploys/seaq.json` on `main`; deploy only through `bun run charlotte deploy`, or the record goes stale. `bun run charlotte status` shows the version, the next release and the pending change files.
 

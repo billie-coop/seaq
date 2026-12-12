@@ -5,7 +5,7 @@
     "": {
       "name": "seaq-monorepo",
       "devDependencies": {
-        "@billie-coop/charlotte": "0.1.0",
+        "@billie-coop/charlotte": "0.2.0",
         "@biomejs/biome": "2.3.10",
         "@vitest/coverage-v8": "5.1.0",
         "typescript": "catalog:",
@@ -86,7 +86,7 @@
 
     "@bcoe/v8-coverage": ["@bcoe/v8-coverage@1.0.2", "", {}, "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA=="],
 
-    "@billie-coop/charlotte": ["@billie-coop/charlotte@0.1.0", "", { "dependencies": { "@effect/platform-node": "4.1.6", "effect": "4.1.6" }, "bin": { "charlotte": "dist/cli.js" } }, "sha512-qMUg6TJn4DfSKTsOHZSO1KeK8x4W7KknBFghS5Rxa98tiw1gigfJzN2W9fkUqXE88+4oibhh2PovY77xWoiTIA=="],
+    "@billie-coop/charlotte": ["@billie-coop/charlotte@0.2.0", "", { "dependencies": { "@effect/platform-node": "4.1.6", "effect": "4.1.6" }, "bin": { "charlotte": "dist/cli.js", "charlotte-npm": "dist/npm-cli.js", "charlotte-github": "dist/github-cli.js" } }, "sha512-QFMGBW1DRKubjXTe+t7Xj0AauuD+1n5c0wxKzloapSsadQ4HzUImorubziwiOP0sgnRYraKJ5phBzzsePN9aHw=="],
 
     "@billie-coop/seaq": ["@billie-coop/seaq@workspace:packages/core"],
 

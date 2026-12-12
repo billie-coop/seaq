@@ -1,17 +1,19 @@
 name: Release
 
 # Releases @billie-coop/seaq, the package in packages/core, with charlotte
-# (@billie-coop/charlotte, a devDependency; bun run charlotte). Pull requests
-# carry change files in .charlotte/changes; this workflow turns the pending
-# ones into the version, the changelog section and the v<version> tag, then
-# deploys the release to its targets in .charlotte/config.json: `npm`
-# (.github/scripts/publish-npm.sh) and `docs` (docs.yml through
-# .github/scripts/deploy-docs.sh). charlotte records each deploy in
-# .charlotte/deploys/seaq.json on main.
+# (@billie-coop/charlotte, a devDependency; bun run charlotte), through
+# charlotte's release action. Pull requests carry change files in
+# .charlotte/changes; this workflow turns the pending ones into the version,
+# the changelog section and the v<version> tag, publishes the GitHub release,
+# then deploys the release to its targets in .charlotte/config.json: `npm`
+# (charlotte-npm publish) and `docs` (docs.yml, through charlotte-github
+# run-workflow). charlotte records each deploy in .charlotte/deploys/seaq.json
+# on main.
 #
 # Run it by hand from main: once as a dry run (the default), then with dry-run
 # unticked. The dry run cuts the release on the runner only, shows its diff,
-# and goes as far as `npm publish --dry-run`; it pushes nothing.
+# and dry-runs each deploy (as far as `npm publish --dry-run`); it pushes
+# nothing.
 #
 # npm publishes with trusted publishing (OIDC), no NPM_TOKEN. The trusted
 # publisher on npmjs.com must be: owner billie-coop, repo seaq, workflow
@@ -56,17 +58,6 @@ jobs:
       actions: write
 
     steps:
-      # Expressions reach shell commands only through env, never pasted into
-      # the script, so no ref or output can run as a command.
-      # A dry run pushes nothing, so it may try a branch.
-      - name: Require main
-        if: github.ref != 'refs/heads/main' && !inputs.dry-run
-        env:
-          REF: ${{ github.ref }}
-        run: |
-          echo "::error::Release must run from main (got $REF)"
-          exit 1
-
       - name: Checkout repo
         uses: actions/checkout@v6
         with:
@@ -80,60 +71,16 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Set git identity
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-
-      # The repo's own verify script: the same checks, tests, coverage and
-      # build as CI.
-      - name: Verify
-        run: bun run verify
-
-      - name: Version
-        env:
-          MAJOR: ${{ inputs.major && '--major' || '' }}
-        run: bun run charlotte version seaq $MAJOR --plan "$RUNNER_TEMP/plan.json" --summary "$GITHUB_STEP_SUMMARY"
-
-      - name: Commit and tag
-        id: release
-        run: |
-          bun run charlotte commit --plan "$RUNNER_TEMP/plan.json"
-          echo "tag=$(node -p "require(process.argv[1]).tag" "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
-          git show --stat HEAD
-
-      # The released files must pass the same checks, so main stays green.
-      - name: Check the release commit
-        run: bun run check
-
-      - name: Publish to npm (dry run)
-        if: ${{ inputs.dry-run }}
-        env:
-          DRY_RUN: '1'
-        run: |
-          bun run charlotte deploy seaq production --target npm --dry-run --no-fetch
-          CHARLOTTE_VERSION=$(node -p "require('./packages/core/package.json').version") \
-          CHARLOTTE_PRERELEASE=$(node -p "require('./packages/core/package.json').version.split('-').slice(1).join('-')") \
-            bash .github/scripts/publish-npm.sh
-          bun run charlotte deploy seaq production --target docs --dry-run --no-fetch
-
-      - name: Push the release commit and tag
-        if: ${{ !inputs.dry-run }}
-        run: bun run charlotte push --plan "$RUNNER_TEMP/plan.json"
-
-      - name: Publish the GitHub release
-        if: ${{ !inputs.dry-run }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.release.outputs.tag }}
-        run: bun run charlotte release "$TAG"
-
-      - name: Publish to npm
-        if: ${{ !inputs.dry-run }}
-        run: bun run charlotte deploy seaq production --target npm
-
-      - name: Deploy the docs
-        if: ${{ !inputs.dry-run }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run charlotte deploy seaq production --target docs
+      # Runs bun run verify (the same checks, tests, coverage and build as CI)
+      # before it cuts the release, and bun run check on the release commit, so
+      # the files charlotte wrote keep main green. Its tag matches the
+      # @billie-coop/charlotte version in package.json.
+      - name: Release
+        uses: billie-coop/charlotte/packages/charlotte/src/github/release@v0.2.0
+        with:
+          product: seaq
+          targets: npm docs
+          dry-run: ${{ inputs.dry-run }}
+          major: ${{ inputs.major }}
+          check: bun run check
+          charlotte: bun run charlotte
