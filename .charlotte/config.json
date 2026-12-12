@@ -1,5 +1,7 @@
 {
-  "forge": { "adapter": "github" },
+  "release": {
+    "command": ["npx", "--no-install", "charlotte-github", "release"]
+  },
   "products": {
     "seaq": {
       "name": "seaq",
@@ -15,7 +17,24 @@
         "npm": {
           "production": {
             "adapter": "command",
-            "command": ["bash", ".github/scripts/publish-npm.sh"],
+            "command": [
+              "npx",
+              "--no-install",
+              "charlotte-npm",
+              "publish",
+              "--package",
+              "packages/core",
+              "--build",
+              "bun run --filter @billie-coop/seaq build",
+              "--pack",
+              "bun",
+              "--imports",
+              "esm,cjs",
+              "--smoke",
+              "node --input-type=module -e \"import { createRequire } from 'node:module'; const esm = await import('@billie-coop/seaq'); const cjs = createRequire(process.cwd() + '/')('@billie-coop/seaq'); if (typeof esm.seaq !== 'function' || typeof cjs.seaq !== 'function') throw new Error('no seaq export'); console.log('seaq is a function, imported and required')\"",
+              "--provenance"
+            ],
+            "dryRun": "command",
             "from": "ci",
             "rollback": "refuse"
           }
@@ -23,7 +42,16 @@
         "docs": {
           "production": {
             "adapter": "command",
-            "command": ["bash", ".github/scripts/deploy-docs.sh"],
+            "command": [
+              "npx",
+              "--no-install",
+              "charlotte-github",
+              "run-workflow",
+              "docs.yml",
+              "--input",
+              "ref={tag}"
+            ],
+            "dryRun": "command",
             "from": "anywhere"
           }
         }

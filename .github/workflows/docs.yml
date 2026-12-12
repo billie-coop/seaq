@@ -5,7 +5,7 @@ run-name: Deploy docs ${{ inputs.ref }}
 # deploys it to GitHub Pages at https://billie-coop.github.io/seaq/.
 #
 # charlotte runs this through seaq's `docs` deploy target
-# (.github/scripts/deploy-docs.sh), from the Release workflow, so the docs and
+# (charlotte-github run-workflow), from the Release workflow, so the docs and
 # the playground match the newest release on npm and charlotte records what's
 # live. Run it by hand only through
 # `bun run charlotte deploy seaq production --target docs`.

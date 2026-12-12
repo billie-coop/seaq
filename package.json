@@ -38,7 +38,7 @@
     "bench:save": "bun run --filter @billie-coop/seaq bench:save"
   },
   "devDependencies": {
-    "@billie-coop/charlotte": "0.1.0",
+    "@billie-coop/charlotte": "0.2.0",
     "@biomejs/biome": "2.3.10",
     "@vitest/coverage-v8": "5.1.0",
     "typescript": "catalog:",
