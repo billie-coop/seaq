@@ -3,3 +3,5 @@
 # (a guard against compromised releases).
 exact = true
 minimumReleaseAge = 1209600
+# charlotte is our own release tool, so it's excepted from the minimum age.
+minimumReleaseAgeExcludes = ["@billie-coop/charlotte"]

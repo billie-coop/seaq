@@ -219,11 +219,13 @@ function Footer() {
           <a href="https://github.com/billie-coop/seaq/blob/main/LICENSE">MIT</a>
         </p>
         <nav aria-label="More from Billie co-op">
+          <a href="https://billie-coop.github.io/charlotte/">charlotte</a>
+          <a href="https://billie-coop.github.io/space-elevator/">space-elevator</a>
+          <a href="https://billie-coop.github.io/serenity-now/">serenity-now</a>
+          <a href="https://billie-coop.github.io/hereabouts/">hereabouts</a>
           <a href="https://billie-coop.github.io/seaq/" aria-current="true">
             seaq
           </a>
-          <a href="https://billie-coop.github.io/serenity-now/">serenity-now</a>
-          <a href="https://billie-coop.github.io/hereabouts/">hereabouts</a>
         </nav>
       </div>
     </footer>

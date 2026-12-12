@@ -1,47 +1,66 @@
 name: Release
 
-# Publishes @billie-coop/seaq, the package in packages/core.
+# Releases @billie-coop/seaq, the package in packages/core, with charlotte
+# (@billie-coop/charlotte, a devDependency; bun run charlotte). Pull requests
+# carry change files in .charlotte/changes; this workflow turns the pending
+# ones into the version, the changelog section and the v<version> tag, then
+# deploys the release to its targets in .charlotte/config.json: `npm`
+# (.github/scripts/publish-npm.sh) and `docs` (docs.yml through
+# .github/scripts/deploy-docs.sh). charlotte records each deploy in
+# .charlotte/deploys/seaq.json on main.
 #
-# Bump the version in its package.json in a PR, merge to main, then run this
-# workflow by hand from main: once as a dry run (the default), then with
-# dry-run unticked. It never runs on its own, never bumps the version, and
-# refuses a version whose v<version> tag or npm release already exists.
+# Run it by hand from main: once as a dry run (the default), then with dry-run
+# unticked. The dry run cuts the release on the runner only, shows its diff,
+# and goes as far as `npm publish --dry-run`; it pushes nothing.
 #
-# Authenticates via npm trusted publishing (OIDC), no NPM_TOKEN. The trusted
-# publisher on npmjs.com must be: owner billie-coop, repo seaq,
-# workflow release.yml, no environment.
+# npm publishes with trusted publishing (OIDC), no NPM_TOKEN. The trusted
+# publisher on npmjs.com must be: owner billie-coop, repo seaq, workflow
+# release.yml, no environment.
 #
-# Every Billie Co-op npm package (space-elevator, seaq, serenity-now and
-# hereabouts) has this same file, with only the package's name and folder
-# changed. Change all four together, until it moves to a shared workflow in
-# billie-coop/.github (the trusted publishers then need pointing at it).
+# Modelled on charlotte's own release.yml (github.com/billie-coop/charlotte),
+# which every Billie Co-op npm package follows: charlotte cuts the version, so
+# there's no version-bump pull request, and the docs deploy with each release
+# instead of on every push.
 
 on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: 'Dry run (npm publish --dry-run, no GitHub release)'
+        description: 'Dry run (cut the release on the runner, npm publish --dry-run, push nothing)'
         required: false
         type: boolean
         default: true
+      major:
+        description: 'Allow a major release'
+        required: false
+        type: boolean
+        default: false
 
-env:
-  PACKAGE_NAME: '@billie-coop/seaq'
-  PACKAGE_DIR: packages/core
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
-    name: Publish to npm & create GitHub release
+    name: Cut, publish to npm and deploy the docs
     runs-on: ubuntu-latest
     permissions:
+      # Push the release commit, its tag and the deploy records; the GitHub release
       contents: write
+      # npm trusted publishing
       id-token: write
+      # Start the Deploy docs workflow
+      actions: write
 
     steps:
       # Expressions reach shell commands only through env, never pasted into
       # the script, so no ref or output can run as a command.
+      # A dry run pushes nothing, so it may try a branch.
       - name: Require main
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && !inputs.dry-run
         env:
           REF: ${{ github.ref }}
         run: |
@@ -53,122 +72,68 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Node, Bun and any other tools pinned in mise.toml.
+      # Node, Bun and any other tools pinned in mise.toml. Node 24's npm 11
+      # publishes with trusted publishing.
       - name: Install tools with mise
         uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Read version
-        id: version
-        working-directory: ${{ env.PACKAGE_DIR }}
+      - name: Set git identity
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          # Prereleases (2.1.0-beta.1) go to 'next'; stable versions to 'latest'
-          if [[ "$VERSION" == *-* ]]; then
-            echo "dist-tag=next" >> "$GITHUB_OUTPUT"
-          else
-            echo "dist-tag=latest" >> "$GITHUB_OUTPUT"
-          fi
-          echo "Releasing $PACKAGE_NAME@$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-      - name: Ensure version is unreleased
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
-            echo "::error::Tag v$VERSION already exists. Bump $PACKAGE_DIR/package.json first"
-            exit 1
-          fi
-          if npm view "$PACKAGE_NAME@$VERSION" version > /dev/null 2>&1; then
-            echo "::error::$PACKAGE_NAME@$VERSION is already on npm. Bump $PACKAGE_DIR/package.json first"
-            exit 1
-          fi
-
-      # The repo's own verify script: the same checks, tests and build as CI.
+      # The repo's own verify script: the same checks, tests, coverage and
+      # build as CI.
       - name: Verify
         run: bun run verify
 
-      # Bun can't publish with trusted publishing yet, so Bun packs and npm 11
-      # (Node 24, which OIDC requires) publishes the tarball. Set up after the
-      # build, so mise's Node runs the checks and this one publishes.
-      - name: Setup Node.js for publishing
-        uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
-
-      # devDependencies aren't needed on the registry, so drop them. Bun's
-      # pack writes out catalog: versions, runs prepack and postpack, and lists
-      # the files it packed; the grep makes sure no workspace: or catalog:
-      # version is left in the package.json inside the tarball.
-      - name: Strip devDependencies and pack
-        id: pack
-        working-directory: ${{ env.PACKAGE_DIR }}
-        run: |
-          npm --version
-          npm pkg delete devDependencies
-          mkdir -p "$RUNNER_TEMP/pack"
-          bun pm pack --destination "$RUNNER_TEMP/pack"
-          TARBALL=$(ls "$RUNNER_TEMP"/pack/*.tgz)
-          if tar -xOzf "$TARBALL" package/package.json | grep -qE '"(workspace|catalog):'; then
-            echo "::error::workspace: or catalog: version left in the packed package.json"
-            exit 1
-          fi
-          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
-
-      # Install the tarball in an empty project, as a user would, then import
-      # the package if it has an entry point and run each command it installs
-      # with --help.
-      - name: Try the packed package
+      - name: Version
         env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
+          MAJOR: ${{ inputs.major && '--major' || '' }}
+        run: bun run charlotte version seaq $MAJOR --plan "$RUNNER_TEMP/plan.json" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and tag
+        id: release
         run: |
-          mkdir -p "$RUNNER_TEMP/try"
-          cd "$RUNNER_TEMP/try"
-          npm init --yes > /dev/null
-          npm install --no-audit --no-fund "$TARBALL"
-          node --input-type=module -e '
-            import { readFileSync, writeFileSync } from "node:fs";
-            const name = process.env.PACKAGE_NAME;
-            const pkg = JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8"));
-            if (pkg.exports || pkg.main) {
-              await import(name);
-              console.log(`Imported ${name}`);
-            }
-            // A string bin is named after the package, without its scope.
-            const bin = typeof pkg.bin === "string" ? { [name.split("/").pop()]: pkg.bin } : (pkg.bin ?? {});
-            writeFileSync("bins.txt", Object.keys(bin).join("\n"));
-          '
-          for BIN in $(cat bins.txt); do
-            echo "Running $BIN --help"
-            "./node_modules/.bin/$BIN" --help
-          done
+          bun run charlotte commit --plan "$RUNNER_TEMP/plan.json"
+          echo "tag=$(node -p "require(process.argv[1]).tag" "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          git show --stat HEAD
+
+      # The released files must pass the same checks, so main stays green.
+      - name: Check the release commit
+        run: bun run check
 
       - name: Publish to npm (dry run)
         if: ${{ inputs.dry-run }}
         env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
-          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
-        run: npm publish "$TARBALL" --dry-run --access public --tag "$DIST_TAG"
+          DRY_RUN: '1'
+        run: |
+          bun run charlotte deploy seaq production --target npm --dry-run --no-fetch
+          CHARLOTTE_VERSION=$(node -p "require('./packages/core/package.json').version") \
+          CHARLOTTE_PRERELEASE=$(node -p "require('./packages/core/package.json').version.split('-').slice(1).join('-')") \
+            bash .github/scripts/publish-npm.sh
+          bun run charlotte deploy seaq production --target docs --dry-run --no-fetch
+
+      - name: Push the release commit and tag
+        if: ${{ !inputs.dry-run }}
+        run: bun run charlotte push --plan "$RUNNER_TEMP/plan.json"
+
+      - name: Publish the GitHub release
+        if: ${{ !inputs.dry-run }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: bun run charlotte release "$TAG"
 
       - name: Publish to npm
         if: ${{ !inputs.dry-run }}
-        env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
-          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
-        run: npm publish "$TARBALL" --provenance --access public --tag "$DIST_TAG"
+        run: bun run charlotte deploy seaq production --target npm
 
-      - name: Create GitHub release
+      - name: Deploy the docs
         if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
-        run: |
-          PRERELEASE=""
-          if [[ "$DIST_TAG" == "next" ]]; then PRERELEASE="--prerelease"; fi
-          gh release create "v$VERSION" --title "v$VERSION" --generate-notes \
-            --target "$GITHUB_SHA" $PRERELEASE
+        run: bun run charlotte deploy seaq production --target docs
