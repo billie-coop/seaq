@@ -16,7 +16,7 @@
       "minisearch": "7.2.0",
       "seaq-v1": "npm:seaq@1.1.5",
       "typescript": "7.0.2",
-      "vite-plus": "1.7.0"
+      "vite-plus": "1.8.0"
     }
   },
   "engines": {
@@ -40,7 +40,7 @@
   "devDependencies": {
     "@billie-coop/charlotte": "0.2.1",
     "@biomejs/biome": "2.3.10",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }
