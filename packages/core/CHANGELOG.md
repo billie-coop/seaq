@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-16)
+
+- Better ranking. A word found whole, or at the start of a word, now beats letters scattered across the text, so 'canada' finds English (Canada) before Català (Andorra). Any punctuation starts a word, not only a space: '(Canada)', '-ES'. A prefix beats initials ('jul' finds Julie before Judith Long). Accented letters match plain ones ('montreal' finds Montréal, 'zurich' Zürich), and typing the accent puts the accented one first.
+
+---
+
+_Releases above this line come from charlotte; those below are from before it, as they were._
+
 ## 2.0.0
 
 First release under the new name **`@billie-coop/seaq`**. The `seaq` package on npm stays at
