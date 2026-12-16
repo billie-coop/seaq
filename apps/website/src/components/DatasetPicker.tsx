@@ -9,7 +9,11 @@ interface DatasetPickerProps {
 
 const datasetKeys = Object.keys(datasets) as DatasetKey[];
 
-export function DatasetPicker({ selected, onChange, customLabel }: DatasetPickerProps) {
+export function DatasetPicker({
+	selected,
+	onChange,
+	customLabel,
+}: DatasetPickerProps) {
 	const buttonClass = (key: SelectableDataset) =>
 		`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
 			selected === key
@@ -18,13 +22,24 @@ export function DatasetPicker({ selected, onChange, customLabel }: DatasetPicker
 		}`;
 	return (
 		<div className="flex flex-wrap gap-2">
-			<span className="self-center text-sm font-medium text-(--site-muted)">Dataset:</span>
+			<span className="self-center text-sm font-medium text-(--site-muted)">
+				Dataset:
+			</span>
 			{datasetKeys.map((key) => (
-				<button key={key} type="button" onClick={() => onChange(key)} className={buttonClass(key)}>
+				<button
+					key={key}
+					type="button"
+					onClick={() => onChange(key)}
+					className={buttonClass(key)}
+				>
 					{datasets[key].label}
 				</button>
 			))}
-			<button type="button" onClick={() => onChange("custom")} className={buttonClass("custom")}>
+			<button
+				type="button"
+				onClick={() => onChange("custom")}
+				className={buttonClass("custom")}
+			>
 				{customLabel ?? "Your JSON…"}
 			</button>
 		</div>

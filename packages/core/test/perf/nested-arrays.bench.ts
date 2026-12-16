@@ -95,14 +95,30 @@ function generateContacts(count: number): Contact[] {
 		"Associate",
 		"Specialist",
 	];
-	const emailDomains = ["gmail.com", "yahoo.com", "company.com", "work.org", "mail.net"];
-	const tags = ["vip", "lead", "customer", "prospect", "partner", "vendor", "internal", "external"];
+	const emailDomains = [
+		"gmail.com",
+		"yahoo.com",
+		"company.com",
+		"work.org",
+		"mail.net",
+	];
+	const tags = [
+		"vip",
+		"lead",
+		"customer",
+		"prospect",
+		"partner",
+		"vendor",
+		"internal",
+		"external",
+	];
 
 	const contacts: Contact[] = [];
 
 	for (let i = 0; i < count; i++) {
 		const firstName = firstNames[i % firstNames.length];
-		const lastName = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
+		const lastName =
+			lastNames[Math.floor(i / firstNames.length) % lastNames.length];
 		const cityIdx = i % cities.length;
 
 		contacts.push({
@@ -113,7 +129,10 @@ function generateContacts(count: number): Contact[] {
 					type: "work",
 					address: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${emailDomains[i % emailDomains.length]}`,
 				},
-				{ type: "personal", address: `${firstName.toLowerCase()}${i}@gmail.com` },
+				{
+					type: "personal",
+					address: `${firstName.toLowerCase()}${i}@gmail.com`,
+				},
 			],
 			phones: [
 				{ type: "mobile", number: `555-${String(i).padStart(4, "0")}` },
@@ -321,13 +340,18 @@ describe("Cold start with nested data (includes data prep)", () => {
 		test("seaq (no prep needed)", async ({ bench }) => {
 			await bench("seaq (no prep needed)", () => {
 				// cache: false — cold; by default a repeated array gets indexed
-				seaq(contacts1K, "Acme", { keys: ["company.name", "emails.address"], cache: false });
+				seaq(contacts1K, "Acme", {
+					keys: ["company.name", "emails.address"],
+					cache: false,
+				});
 			}).run();
 		});
 
 		test("fuse.js (index build)", async ({ bench }) => {
 			await bench("fuse.js (index build)", () => {
-				const fuse = new Fuse(contacts1K, { keys: ["company.name", "emails.address"] });
+				const fuse = new Fuse(contacts1K, {
+					keys: ["company.name", "emails.address"],
+				});
 				fuse.search("Acme");
 			}).run();
 		});
@@ -335,7 +359,9 @@ describe("Cold start with nested data (includes data prep)", () => {
 		test("minisearch (flatten + index)", async ({ bench }) => {
 			await bench("minisearch (flatten + index)", () => {
 				const flat = flattenContacts(contacts1K);
-				const ms = new MiniSearch({ fields: ["companyName", "email1", "email2"] });
+				const ms = new MiniSearch({
+					fields: ["companyName", "email1", "email2"],
+				});
 				ms.addAll(flat);
 				ms.search("Acme");
 			}).run();
@@ -345,13 +371,18 @@ describe("Cold start with nested data (includes data prep)", () => {
 	describe("5K contacts", () => {
 		test("seaq (no prep needed)", async ({ bench }) => {
 			await bench("seaq (no prep needed)", () => {
-				seaq(contacts5K, "Acme", { keys: ["company.name", "emails.address"], cache: false });
+				seaq(contacts5K, "Acme", {
+					keys: ["company.name", "emails.address"],
+					cache: false,
+				});
 			}).run();
 		});
 
 		test("fuse.js (index build)", async ({ bench }) => {
 			await bench("fuse.js (index build)", () => {
-				const fuse = new Fuse(contacts5K, { keys: ["company.name", "emails.address"] });
+				const fuse = new Fuse(contacts5K, {
+					keys: ["company.name", "emails.address"],
+				});
 				fuse.search("Acme");
 			}).run();
 		});
@@ -359,7 +390,9 @@ describe("Cold start with nested data (includes data prep)", () => {
 		test("minisearch (flatten + index)", async ({ bench }) => {
 			await bench("minisearch (flatten + index)", () => {
 				const flat = flattenContacts(contacts5K);
-				const ms = new MiniSearch({ fields: ["companyName", "email1", "email2"] });
+				const ms = new MiniSearch({
+					fields: ["companyName", "email1", "email2"],
+				});
 				ms.addAll(flat);
 				ms.search("Acme");
 			}).run();
@@ -380,9 +413,9 @@ describe("Multi-field nested search", () => {
 
 	test("fuse.js: search name + company + city", async ({ bench }) => {
 		await bench("fuse.js: search name + company + city", () => {
-			new Fuse(contacts1K, { keys: ["name", "company.name", "addresses.city"] }).search(
-				"John Acme",
-			);
+			new Fuse(contacts1K, {
+				keys: ["name", "company.name", "addresses.city"],
+			}).search("John Acme");
 		}).run();
 	});
 });

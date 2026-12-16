@@ -18,17 +18,21 @@ describe("characters whose lowercase form is longer (İ)", () => {
 	});
 
 	test("İ matches i, as with toLowerCase()", () => {
-		expect(seaq(["İstanbul", "Paris"], "ist", { fuzziness: 0 })).toEqual(["İstanbul"]);
+		expect(seaq(["İstanbul", "Paris"], "ist", { fuzziness: 0 })).toEqual([
+			"İstanbul",
+		]);
 	});
 
 	test("other characters keep their context-dependent lowercase (final sigma)", () => {
 		for (const cache of [false, true]) {
-			expect(seaq(["ΝΙΚΟΣ İ"], "νικος", { fuzziness: 0, cache })).toEqual(["ΝΙΚΟΣ İ"]);
+			expect(seaq(["ΝΙΚΟΣ İ"], "νικος", { fuzziness: 0, cache })).toEqual([
+				"ΝΙΚΟΣ İ",
+			]);
 			// An unrelated field with İ doesn't change how the name is matched
 			const people = [{ name: "ΝΙΚΟΣ", city: "İzmir" }];
-			expect(seaq(people, "νικος", { keys: ["name", "city"], fuzziness: 0, cache })).toEqual(
-				people,
-			);
+			expect(
+				seaq(people, "νικος", { keys: ["name", "city"], fuzziness: 0, cache }),
+			).toEqual(people);
 		}
 	});
 });
@@ -55,7 +59,10 @@ describe("characters outside the BMP (two UTF-16 units)", () => {
 	});
 
 	test("can be swapped", () => {
-		const [result] = seaq(["😀🍕 party"], "🍕😀", { fuzziness: 0, includeMatches: true });
+		const [result] = seaq(["😀🍕 party"], "🍕😀", {
+			fuzziness: 0,
+			includeMatches: true,
+		});
 		expect(result?.matches[0]?.indices).toEqual([[0, 3]]);
 	});
 });
@@ -68,7 +75,13 @@ describe("swapped pairs after skipped text", () => {
 
 	test('strict "msith" and "john msith" match John Smith, with highlights', () => {
 		for (const cache of [false, true]) {
-			expect(seaq(["John Smith"], "msith", { fuzziness: 0, cache, includeMatches: true })).toEqual([
+			expect(
+				seaq(["John Smith"], "msith", {
+					fuzziness: 0,
+					cache,
+					includeMatches: true,
+				}),
+			).toEqual([
 				{
 					item: "John Smith",
 					score: expect.any(Number),
@@ -83,8 +96,18 @@ describe("swapped pairs after skipped text", () => {
 			});
 			expect(joined?.item).toBe(people[0]);
 			expect(joined?.matches).toEqual([
-				{ key: "first", value: "John", indices: [[0, 3]], score: joined?.score },
-				{ key: "last", value: "Smith", indices: [[0, 4]], score: joined?.score },
+				{
+					key: "first",
+					value: "John",
+					indices: [[0, 3]],
+					score: joined?.score,
+				},
+				{
+					key: "last",
+					value: "Smith",
+					indices: [[0, 4]],
+					score: joined?.score,
+				},
 			]);
 		}
 	});
@@ -97,8 +120,12 @@ describe("swapped pairs after skipped text", () => {
 	});
 
 	test("a correctly spelled word later on beats an earlier swap", () => {
-		const [swapFirst] = seaq(["John Msith Smith"], "smith", { includeMatches: true });
-		const [smithFirst] = seaq(["John Smith Msith"], "smith", { includeMatches: true });
+		const [swapFirst] = seaq(["John Msith Smith"], "smith", {
+			includeMatches: true,
+		});
+		const [smithFirst] = seaq(["John Smith Msith"], "smith", {
+			includeMatches: true,
+		});
 		expect(swapFirst?.matches[0]?.indices).toEqual([[11, 15]]);
 		expect(smithFirst?.matches[0]?.indices).toEqual([[5, 9]]);
 		expect(swapFirst?.score).toBe(smithFirst?.score);
@@ -117,7 +144,9 @@ describe("swapped pairs after skipped text", () => {
 				seaq(list, q, { ...options, cache: false }),
 			);
 		}
-		expect(seaq(list, "msith", { fuzziness: 0, cache: true })).toEqual(["John Smith"]);
+		expect(seaq(list, "msith", { fuzziness: 0, cache: true })).toEqual([
+			"John Smith",
+		]);
 	});
 });
 
@@ -136,7 +165,9 @@ describe("index signatures", () => {
 		for (const order of [cases, [...cases].reverse()]) {
 			const list = [item];
 			for (const [keys, expected] of [...order, ...order]) {
-				expect(seaq(list, "alpha", { keys, fuzziness: 0, cache: true })).toHaveLength(expected);
+				expect(
+					seaq(list, "alpha", { keys, fuzziness: 0, cache: true }),
+				).toHaveLength(expected);
 			}
 		}
 	});

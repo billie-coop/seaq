@@ -28,7 +28,8 @@ const rand = () => {
 	seed = (seed * 1103515245 + 12345) & 0x7fffffff;
 	return seed / 0x7fffffff;
 };
-const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)] as T;
+const pick = <T>(xs: readonly T[]): T =>
+	xs[Math.floor(rand() * xs.length)] as T;
 
 // Repeated letters, capitals, a character whose lowercase form is longer
 // (İ), Greek sigma (lowercased by context: final 'ς', otherwise 'σ'),
@@ -102,7 +103,8 @@ function randomQuery(text: string): string {
 function bruteMatches(target: string[], word: string[], from = 0): boolean {
 	if (word.length === 0) return true;
 	for (let p = from; p < target.length; p++) {
-		if (target[p] === word[0] && bruteMatches(target, word.slice(1), p + 1)) return true;
+		if (target[p] === word[0] && bruteMatches(target, word.slice(1), p + 1))
+			return true;
 		if (
 			word.length > 1 &&
 			target[p] === word[1] &&
@@ -140,7 +142,10 @@ function reference(
 ) {
 	const plan = planQuery(query);
 	const scored = list
-		.map((item) => ({ item, score: scoreString(plan, item, lowercase(item), -1, fuzziness) }))
+		.map((item) => ({
+			item,
+			score: scoreString(plan, item, lowercase(item), -1, fuzziness),
+		}))
 		.filter((r) => r.score > 0);
 	const max = Math.max(0, ...scored.map((r) => r.score));
 	return scored
@@ -155,9 +160,12 @@ function checkResults(results: SeaqResult<unknown>[], query: string): void {
 	// in every case
 	const fold = (c: string) => [c, c.toLowerCase()[0], c.toUpperCase()[0]];
 	const queryUnits = new Set(
-		[query, query.toLowerCase(), query.toUpperCase()].flatMap((q) => q.split("")),
+		[query, query.toLowerCase(), query.toUpperCase()].flatMap((q) =>
+			q.split(""),
+		),
 	);
-	const isHigh = (s: string, i: number) => (s.charCodeAt(i) & 0xfc00) === 0xd800;
+	const isHigh = (s: string, i: number) =>
+		(s.charCodeAt(i) & 0xfc00) === 0xd800;
 	const isLow = (s: string, i: number) => (s.charCodeAt(i) & 0xfc00) === 0xdc00;
 	for (const { score, matches } of results) {
 		expect(score).toBeGreaterThan(0);
@@ -175,7 +183,9 @@ function checkResults(results: SeaqResult<unknown>[], query: string): void {
 				for (let i = start; i <= end; i++) {
 					// Query characters only (an exact match also covers its spaces)
 					if (value !== query) {
-						expect(fold(value[i] as string).some((c) => queryUnits.has(c))).toBe(true);
+						expect(
+							fold(value[i] as string).some((c) => queryUnits.has(c)),
+						).toBe(true);
 					}
 				}
 				last = end;
@@ -191,7 +201,10 @@ const thresholds = [0, 0.3, 0.35, 0.9];
 describe("generated string lists", () => {
 	test("indexed = unindexed = reference; strict = brute force", () => {
 		for (let round = 0; round < 150; round++) {
-			const list = Array.from({ length: 1 + Math.floor(rand() * 40) }, randomText);
+			const list = Array.from(
+				{ length: 1 + Math.floor(rand() * 40) },
+				randomText,
+			);
 			// Ties: repeat some entries
 			for (let i = 0; i < 3; i++) list.push(pick(list));
 			for (let k = 0; k < 8; k++) {
@@ -199,19 +212,32 @@ describe("generated string lists", () => {
 				const fuzziness = pick(fuzzinesses);
 				const limit = pick(limits);
 				const threshold = pick(thresholds);
-				const options = { fuzziness, limit, threshold, includeMatches: true } as const;
+				const options = {
+					fuzziness,
+					limit,
+					threshold,
+					includeMatches: true,
+				} as const;
 
 				const plain = seaq(list, query, { ...options, cache: false });
 				const indexed = seaq(list, query, { ...options, cache: true });
 				expect(indexed).toEqual(plain);
 				expect(plain.map((r) => r.item)).toEqual(
-					reference(list, query, fuzziness, limit, threshold).map((r) => r.item),
+					reference(list, query, fuzziness, limit, threshold).map(
+						(r) => r.item,
+					),
 				);
 				checkResults(plain, query);
 
 				if (fuzziness === 0) {
-					const all = seaq(list, query, { fuzziness: 0, limit: Infinity, threshold: 0 });
-					expect(new Set(all)).toEqual(new Set(list.filter((s) => strictMatch(s, query))));
+					const all = seaq(list, query, {
+						fuzziness: 0,
+						limit: Infinity,
+						threshold: 0,
+					});
+					expect(new Set(all)).toEqual(
+						new Set(list.filter((s) => strictMatch(s, query))),
+					);
 				}
 			}
 		}
@@ -247,7 +273,8 @@ describe("generated string lists", () => {
 				if (r < 0.4) list[Math.floor(rand() * list.length)] = randomText();
 				else if (r < 0.6) list.push(randomText());
 				else if (r < 0.7 && list.length > 1) list.pop();
-				else if (r < 0.8) list.splice(Math.floor(rand() * list.length), 2, randomText());
+				else if (r < 0.8)
+					list.splice(Math.floor(rand() * list.length), 2, randomText());
 				const query = randomQuery(pick(list));
 				for (const fuzziness of [0, 0.2]) {
 					const options = { fuzziness, limit: 5, threshold: 0.3 };
@@ -294,7 +321,9 @@ describe("generated object lists", () => {
 				// One list, searched with key sets in random order: indexes for
 				// different keys must never be mixed up
 				const plain = seaq<unknown>(list, query, { ...options, cache: false });
-				expect(seaq<unknown>(list, query, { ...options, cache: true })).toEqual(plain);
+				expect(seaq<unknown>(list, query, { ...options, cache: true })).toEqual(
+					plain,
+				);
 				checkResults(plain as SeaqResult<unknown>[], query);
 			}
 		}
@@ -310,7 +339,11 @@ describe("fuzzy pruning bound", () => {
 			const fuzziness = pick([0.05, 0.2, 0.5, 1]);
 			const plan = planQuery(query);
 			const score = scoreString(plan, raw, lower, -1, fuzziness);
-			const bound = scoreBound(scoreCeiling(plan, fuzziness), charMask(lower), lower.length);
+			const bound = scoreBound(
+				scoreCeiling(plan, fuzziness),
+				charMask(lower),
+				lower.length,
+			);
 			if (score > bound) {
 				throw new Error(
 					`bound ${bound} < score ${score} for ${JSON.stringify({ raw, query, fuzziness })}`,

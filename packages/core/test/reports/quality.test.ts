@@ -36,7 +36,13 @@ const people: Person[] = [
 		company: "Apple Inc",
 		city: "Cupertino",
 	},
-	{ id: 4, name: "Jane Smith", email: "jane@acme.com", company: "Acme Corp", city: "New York" },
+	{
+		id: 4,
+		name: "Jane Smith",
+		email: "jane@acme.com",
+		company: "Acme Corp",
+		city: "New York",
+	},
 	{
 		id: 5,
 		name: "Jonathan Winters",
@@ -51,8 +57,20 @@ const people: Person[] = [
 		company: "Cyberdyne",
 		city: "Los Angeles",
 	},
-	{ id: 7, name: "Mike Johnson", email: "mike.j@bigcorp.com", company: "BigCorp", city: "Chicago" },
-	{ id: 8, name: "Emily Zhang", email: "ezhang@startup.co", company: "Startup Co", city: "Boston" },
+	{
+		id: 7,
+		name: "Mike Johnson",
+		email: "mike.j@bigcorp.com",
+		company: "BigCorp",
+		city: "Chicago",
+	},
+	{
+		id: 8,
+		name: "Emily Zhang",
+		email: "ezhang@startup.co",
+		company: "Startup Co",
+		city: "Boston",
+	},
 	{
 		id: 9,
 		name: "Robert Brown",
@@ -92,24 +110,32 @@ function searchFuzzysort(query: string, keys: string[]): number[] {
 function searchMiniSearch(query: string, keys: string[]): number[] {
 	const ms = new MiniSearch({ fields: keys, storeFields: ["id"] });
 	ms.addAll(people);
-	return ms.search(query, { prefix: true, fuzzy: 0.2 }).map((r) => r.id as number);
+	return ms
+		.search(query, { prefix: true, fuzzy: 0.2 })
+		.map((r) => r.id as number);
 }
 
 function searchUFuzzy(query: string, keys: string[]): number[] {
-	const haystack = people.map((p) => keys.map((k) => p[k as keyof Person]).join(" "));
+	const haystack = people.map((p) =>
+		keys.map((k) => p[k as keyof Person]).join(" "),
+	);
 	const uf = new uFuzzy();
 	const [idxs] = uf.search(haystack, query);
 	return idxs?.map((i) => people[i].id) ?? [];
 }
 
-const libraries: Array<[string, (query: string, keys: string[]) => number[]]> = [
-	["seaq", (q, keys) => seaq(people, q, { keys }).map((p) => p.id)],
-	["seaq fuzz 0.5", (q, keys) => seaq(people, q, { keys, fuzziness: 0.5 }).map((p) => p.id)],
-	["fuse.js", searchFuse],
-	["fuzzysort", searchFuzzysort],
-	["minisearch", searchMiniSearch],
-	["ufuzzy", searchUFuzzy],
-];
+const libraries: Array<[string, (query: string, keys: string[]) => number[]]> =
+	[
+		["seaq", (q, keys) => seaq(people, q, { keys }).map((p) => p.id)],
+		[
+			"seaq fuzz 0.5",
+			(q, keys) => seaq(people, q, { keys, fuzziness: 0.5 }).map((p) => p.id),
+		],
+		["fuse.js", searchFuse],
+		["fuzzysort", searchFuzzysort],
+		["minisearch", searchMiniSearch],
+		["ufuzzy", searchUFuzzy],
+	];
 
 test("result quality", () => {
 	console.log("\n  Library        Precision  Recall   MRR  Top-1");
@@ -127,7 +153,8 @@ test("result quality", () => {
 			mrr += first >= 0 ? 1 / (first + 1) : 0;
 			if (first === 0) top++;
 		}
-		const pct = (sum: number) => `${((sum / cases.length) * 100).toFixed(0)}%`.padStart(9);
+		const pct = (sum: number) =>
+			`${((sum / cases.length) * 100).toFixed(0)}%`.padStart(9);
 		console.log(
 			`  ${name.padEnd(14)} ${pct(precision)} ${pct(recall)} ${(mrr / cases.length).toFixed(2).padStart(5)}  ${top}/${cases.length}`,
 		);

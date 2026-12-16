@@ -130,7 +130,9 @@ function resolveDisplayPath(item: unknown, path: string): string {
 	return String(val);
 }
 
-export type CustomParseResult = { ok: true; config: DatasetConfig } | { ok: false; error: string };
+export type CustomParseResult =
+	| { ok: true; config: DatasetConfig }
+	| { ok: false; error: string };
 
 function describeType(v: unknown): string {
 	if (v === null) return "null";
@@ -151,7 +153,10 @@ export function parseCustomDataset(jsonText: string): CustomParseResult {
 	try {
 		parsed = JSON.parse(jsonText);
 	} catch (e) {
-		return { ok: false, error: `That isn't valid JSON: ${(e as Error).message}` };
+		return {
+			ok: false,
+			error: `That isn't valid JSON: ${(e as Error).message}`,
+		};
 	}
 
 	if (!Array.isArray(parsed)) {
@@ -166,7 +171,8 @@ export function parseCustomDataset(jsonText: string): CustomParseResult {
 
 	const first = parsed[0];
 	const wantStrings = typeof first === "string";
-	const wantObjects = typeof first === "object" && first !== null && !Array.isArray(first);
+	const wantObjects =
+		typeof first === "object" && first !== null && !Array.isArray(first);
 	if (!wantStrings && !wantObjects) {
 		return {
 			ok: false,
@@ -177,7 +183,8 @@ export function parseCustomDataset(jsonText: string): CustomParseResult {
 	for (let i = 1; i < parsed.length; i++) {
 		const item = parsed[i];
 		const isString = typeof item === "string";
-		const isObject = typeof item === "object" && item !== null && !Array.isArray(item);
+		const isObject =
+			typeof item === "object" && item !== null && !Array.isArray(item);
 		if ((wantStrings && !isString) || (wantObjects && !isObject)) {
 			return {
 				ok: false,
@@ -191,7 +198,12 @@ export function parseCustomDataset(jsonText: string): CustomParseResult {
 	if (wantStrings) {
 		return {
 			ok: true,
-			config: { label, data: parsed, keys: [], displayFn: (item) => String(item) },
+			config: {
+				label,
+				data: parsed,
+				keys: [],
+				displayFn: (item) => String(item),
+			},
 		};
 	}
 
@@ -213,8 +225,12 @@ export function parseCustomDataset(jsonText: string): CustomParseResult {
 			data: parsed,
 			keys,
 			displayFn: (item) => {
-				const partsList = displayKeys.map((k) => resolveDisplayPath(item, k)).filter(Boolean);
-				return partsList.length > 0 ? partsList.join(" — ") : JSON.stringify(item).slice(0, 80);
+				const partsList = displayKeys
+					.map((k) => resolveDisplayPath(item, k))
+					.filter(Boolean);
+				return partsList.length > 0
+					? partsList.join(" — ")
+					: JSON.stringify(item).slice(0, 80);
 			},
 		},
 	};
@@ -232,7 +248,9 @@ function bookDisplay(item: unknown): string {
 
 function cityDisplay(item: unknown): string {
 	const c = item as City;
-	return c.state ? `${c.name}, ${c.state}, ${c.countryCode}` : `${c.name}, ${c.countryCode}`;
+	return c.state
+		? `${c.name}, ${c.state}, ${c.countryCode}`
+		: `${c.name}, ${c.countryCode}`;
 }
 
 function stringDisplay(item: unknown): string {

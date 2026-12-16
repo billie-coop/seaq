@@ -105,7 +105,8 @@ const starts = newAlignment();
  * Does `pos` follow a space? (Position 0 is left to the caller.) The `pos > 0`
  * guard avoids `charCodeAt(-1)`, which measured slower in later calls on V8.
  */
-const afterSpace = (lower: string, pos: number) => pos > 0 && lower.charCodeAt(pos - 1) === 32;
+const afterSpace = (lower: string, pos: number) =>
+	pos > 0 && lower.charCodeAt(pos - 1) === 32;
 
 /** 2 at a surrogate pair (a character outside the BMP), otherwise 1. */
 const unitsAt = (s: string, i: number) =>
@@ -115,13 +116,28 @@ const unitsAt = (s: string, i: number) =>
 		? 2
 		: 1;
 
-const charScore = (lower: string, pos: number, startAt: number, prevFound: boolean) =>
-	pos === startAt && prevFound ? CONSECUTIVE : BASE + (afterSpace(lower, pos) ? WORD_START : 0);
+const charScore = (
+	lower: string,
+	pos: number,
+	startAt: number,
+	prevFound: boolean,
+) =>
+	pos === startAt && prevFound
+		? CONSECUTIVE
+		: BASE + (afterSpace(lower, pos) ? WORD_START : 0);
 
 // Only matching capitals typed in the query earn a case bonus.
-function caseBonus(raw: string, pos: number, word: string, lowerWord: string, i: number): number {
+function caseBonus(
+	raw: string,
+	pos: number,
+	word: string,
+	lowerWord: string,
+	i: number,
+): number {
 	const typed = word.codePointAt(i);
-	return typed !== lowerWord.codePointAt(i) && raw.codePointAt(pos) === typed ? CASE : 0;
+	return typed !== lowerWord.codePointAt(i) && raw.codePointAt(pos) === typed
+		? CASE
+		: 0;
 }
 
 /**
@@ -199,18 +215,25 @@ function align(
 			}
 			if (!afterSpace(lower, pos)) {
 				if (preferStarts) {
-					for (let k = lower.indexOf(ch, pos + 1); k >= 0; k = lower.indexOf(ch, k + 1)) {
+					for (
+						let k = lower.indexOf(ch, pos + 1);
+						k >= 0;
+						k = lower.indexOf(ch, k + 1)
+					) {
 						if (afterSpace(lower, k)) {
 							pos = k;
 							break;
 						}
 					}
 				}
-				if (!afterSpace(lower, pos)) skippedMask |= charBit(lowerWord.charCodeAt(i));
+				if (!afterSpace(lower, pos))
+					skippedMask |= charBit(lowerWord.charCodeAt(i));
 			}
 		}
 
-		rs += charScore(lower, pos, startAt, prevFound) + caseBonus(raw, pos, word, lowerWord, i);
+		rs +=
+			charScore(lower, pos, startAt, prevFound) +
+			caseBonus(raw, pos, word, lowerWord, i);
 		if (first < 0) first = pos;
 		if (collect) {
 			a.positions.push(pos);
@@ -233,7 +256,8 @@ function align(
 function better(a: Alignment, b: Alignment): boolean {
 	return (
 		a.misses < b.misses ||
-		(a.misses === b.misses && a.rs * SWAP_PENALTY ** a.swaps > b.rs * SWAP_PENALTY ** b.swaps)
+		(a.misses === b.misses &&
+			a.rs * SWAP_PENALTY ** a.swaps > b.rs * SWAP_PENALTY ** b.swaps)
 	);
 }
 
@@ -282,7 +306,8 @@ export function scoreString(
 		const word = words[w]!;
 		// The earliest-occurrence alignment places every character whenever
 		// any alignment can: if it fails, the word doesn't match
-		if (!align(earliest, false, raw, lower, word, lowerWord, fuzzy, collect)) return 0;
+		if (!align(earliest, false, raw, lower, word, lowerWord, fuzzy, collect))
+			return 0;
 		let best = earliest;
 
 		// The word-start alignment can only differ where the earliest one placed
@@ -326,7 +351,8 @@ export function scoreString(
 	if (coverage > 1) coverage = 1;
 	let score = (0.3 * coverage + 0.7 * (rs / plan.length)) / fuzzies;
 
-	if (lowerWords[0]!.codePointAt(0) === lower.codePointAt(0) && score < 0.85) score += FIRST_CHAR;
+	if (lowerWords[0]!.codePointAt(0) === lower.codePointAt(0) && score < 0.85)
+		score += FIRST_CHAR;
 	if (swaps > 0) score *= SWAP_PENALTY ** swaps;
 	if (outOfOrder) score *= WORD_ORDER_PENALTY;
 
@@ -372,7 +398,8 @@ export function scoreCeiling(plan: QueryPlan, fuzziness: number): Ceiling {
 	const words = plan.words.length;
 	const classCount = new Int32Array(32);
 	for (const word of plan.lowerWords) {
-		for (const ch of word) classCount[31 - Math.clz32(charBit(ch.charCodeAt(0)))]!++;
+		for (const ch of word)
+			classCount[31 - Math.clz32(charBit(ch.charCodeAt(0)))]!++;
 	}
 	const fixed = new Float64Array(len);
 	const coverageCap = new Float64Array(len);
@@ -384,10 +411,18 @@ export function scoreCeiling(plan: QueryPlan, fuzziness: number): Ceiling {
 		const divisor = 1 + m * (1 - fuzziness);
 		// The epsilon absorbs floating-point differences in the order of operations
 		fixed[m] = (0.7 * rs) / len / divisor + FIRST_CHAR + 1e-9;
-		coverageCap[m] = (0.3 * Math.min(1, MAX_CHAR * words * kept * kept)) / divisor;
+		coverageCap[m] =
+			(0.3 * Math.min(1, MAX_CHAR * words * kept * kept)) / divisor;
 		coveragePerLength[m] = (0.3 * rs) / divisor;
 	}
-	return { queryMask: plan.mask, length: len, classCount, fixed, coverageCap, coveragePerLength };
+	return {
+		queryMask: plan.mask,
+		length: len,
+		classCount,
+		fixed,
+		coverageCap,
+		coveragePerLength,
+	};
 }
 
 /** The bound for a target with classes `mask` and length `length`. */

@@ -6,7 +6,9 @@ const { Books, ManyContacts } = data;
 
 // Prepare haystack arrays for uFuzzy (it searches arrays of strings)
 const booksHaystack = Books.map((b) => `${b.title} ${b.author.firstName}`);
-const manyContactsHaystack = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
+const manyContactsHaystack = ManyContacts.map(
+	(c) => `${c.givenName} ${c.familyName}`,
+);
 
 describe("ufuzzy - single search", () => {
 	test("23-books", async ({ bench }) => {

@@ -36,7 +36,12 @@ describe("parseCustomDataset", () => {
 	test("accepts object arrays and infers nested string keys", () => {
 		const r = parseCustomDataset(
 			JSON.stringify([
-				{ name: "Ada", meta: { role: "math" }, tags: [{ label: "x" }], age: 36 },
+				{
+					name: "Ada",
+					meta: { role: "math" },
+					tags: [{ label: "x" }],
+					age: 36,
+				},
 				{ name: "Grace", meta: { role: "cs" }, tags: [], age: 85 },
 			]),
 		);

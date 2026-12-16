@@ -527,12 +527,23 @@ writeFileSync(outPath, `${JSON.stringify(contacts, null, 2)}\n`);
 console.log(`Generated ${contacts.length} contacts -> ${outPath}`);
 
 // Quick stats
-const emailCount = contacts.reduce((sum, c) => sum + c.emailAddresses.length, 0);
+const emailCount = contacts.reduce(
+	(sum, c) => sum + c.emailAddresses.length,
+	0,
+);
 const phoneCount = contacts.reduce((sum, c) => sum + c.phoneNumbers.length, 0);
-console.log(`  Emails: ${emailCount} total (${(emailCount / count).toFixed(1)} avg/contact)`);
-console.log(`  Phones: ${phoneCount} total (${(phoneCount / count).toFixed(1)} avg/contact)`);
-console.log(`  Unique given names used: ${new Set(contacts.map((c) => c.givenName)).size}`);
-console.log(`  Unique family names used: ${new Set(contacts.map((c) => c.familyName)).size}`);
+console.log(
+	`  Emails: ${emailCount} total (${(emailCount / count).toFixed(1)} avg/contact)`,
+);
+console.log(
+	`  Phones: ${phoneCount} total (${(phoneCount / count).toFixed(1)} avg/contact)`,
+);
+console.log(
+	`  Unique given names used: ${new Set(contacts.map((c) => c.givenName)).size}`,
+);
+console.log(
+	`  Unique family names used: ${new Set(contacts.map((c) => c.familyName)).size}`,
+);
 
 // Verify emails match names
 const sample = contacts.slice(0, 3);

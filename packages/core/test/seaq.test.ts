@@ -32,13 +32,18 @@ describe("small collection", () => {
 	});
 
 	test("exact search", () => {
-		const searchResults = seaq(Contacts, "Leo", { keys: ["givenName"], fuzziness: 0 });
+		const searchResults = seaq(Contacts, "Leo", {
+			keys: ["givenName"],
+			fuzziness: 0,
+		});
 		expect(searchResults).toHaveLength(1);
 		expect(searchResults[0]).toMatchObject({ givenName: "Leo" });
 	});
 
 	test("empty query", () => {
-		const searchResults = seaq(Contacts, "", { keys: ["givenName", "familyName"] });
+		const searchResults = seaq(Contacts, "", {
+			keys: ["givenName", "familyName"],
+		});
 		expect(searchResults).toHaveLength(0);
 	});
 
@@ -80,8 +85,12 @@ describe("large collection", () => {
 		// "ve") first; then Anthony Evans/Stevens, where "nath" matches "anth"
 		// with one adjacent swap, and weaker swaps after skipped text
 		expect(searchResults).toHaveLength(13);
-		expect(searchResults.slice(0, 5).map((c) => c.givenName)).toEqual(Array(5).fill("Nathan"));
-		expect(searchResults.slice(5, 9).map((c) => c.givenName)).toEqual(Array(4).fill("Anthony"));
+		expect(searchResults.slice(0, 5).map((c) => c.givenName)).toEqual(
+			Array(5).fill("Nathan"),
+		);
+		expect(searchResults.slice(5, 9).map((c) => c.givenName)).toEqual(
+			Array(4).fill("Anthony"),
+		);
 	});
 
 	test("fuzzy search", () => {
@@ -109,7 +118,9 @@ describe("large collection", () => {
 	});
 
 	test("empty query", () => {
-		const searchResults = seaq(ManyContacts, "", { keys: ["givenName", "familyName"] });
+		const searchResults = seaq(ManyContacts, "", {
+			keys: ["givenName", "familyName"],
+		});
 		expect(searchResults).toHaveLength(0);
 	});
 
@@ -256,7 +267,10 @@ describe("multiple keys", () => {
 
 describe("includeMatches", () => {
 	test("string array — returns SeaqResult with indices", () => {
-		const results = seaq(["hello", "world"], "hel", { includeMatches: true, fuzziness: 0 });
+		const results = seaq(["hello", "world"], "hel", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results).toHaveLength(1);
 		expect(results[0].item).toBe("hello");
 		expect(results[0].score).toBeGreaterThan(0);
@@ -282,21 +296,31 @@ describe("includeMatches", () => {
 	});
 
 	test("fuzzy mode — positions collected for matched chars", () => {
-		const results = seaq(["Felicita"], "Flicta", { fuzziness: 0.5, includeMatches: true });
+		const results = seaq(["Felicita"], "Flicta", {
+			fuzziness: 0.5,
+			includeMatches: true,
+		});
 		expect(results).toHaveLength(1);
 		const match = results[0].matches[0];
 		// Each range covers matched characters; verify they map to query chars
-		const highlighted = match.indices.flatMap(([s, e]) => match.value.slice(s, e + 1).split(""));
+		const highlighted = match.indices.flatMap(([s, e]) =>
+			match.value.slice(s, e + 1).split(""),
+		);
 		// All matched characters should be present (case-insensitive)
 		expect(highlighted.join("").toLowerCase()).toContain("f");
 		expect(highlighted.join("").toLowerCase()).toContain("l");
 	});
 
 	test("indices correctness — slicing value at ranges yields query chars", () => {
-		const results = seaq(["banana"], "ban", { includeMatches: true, fuzziness: 0 });
+		const results = seaq(["banana"], "ban", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results).toHaveLength(1);
 		const match = results[0].matches[0];
-		const sliced = match.indices.map(([s, e]) => match.value.slice(s, e + 1)).join("");
+		const sliced = match.indices
+			.map(([s, e]) => match.value.slice(s, e + 1))
+			.join("");
 		expect(sliced.toLowerCase()).toBe("ban");
 	});
 
@@ -334,7 +358,10 @@ describe("includeMatches", () => {
 	});
 
 	test("number array", () => {
-		const results = seaq([123, 456], "45", { includeMatches: true, fuzziness: 0 });
+		const results = seaq([123, 456], "45", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results).toHaveLength(1);
 		expect(results[0].item).toBe(456);
 		expect(results[0].matches[0].value).toBe("456");
@@ -343,7 +370,10 @@ describe("includeMatches", () => {
 
 	test("object array without keys (JSON stringified)", () => {
 		const items = [{ x: "hello" }, { x: "world" }];
-		const results = seaq(items, "hello", { includeMatches: true, fuzziness: 0 });
+		const results = seaq(items, "hello", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results).toHaveLength(1);
 		expect(results[0].item).toEqual({ x: "hello" });
 		expect(results[0].matches[0].value).toBe(JSON.stringify({ x: "hello" }));
@@ -385,7 +415,11 @@ describe("threshold option", () => {
 
 	test("threshold: 1 keeps only results tied with the best score", () => {
 		const list = ["Nathan", "Nathaniel", "Jonathan", "math", "bath"];
-		const options = { fuzziness: 0, limit: Infinity, includeMatches: true } as const;
+		const options = {
+			fuzziness: 0,
+			limit: Infinity,
+			includeMatches: true,
+		} as const;
 		const all = seaq(list, "nath", { ...options, threshold: 0 });
 		const best = seaq(list, "nath", { ...options, threshold: 1 });
 		expect(best.map((r) => r.item)).toEqual(
@@ -429,7 +463,9 @@ describe("fuzzy ranking correctness", () => {
 			threshold: 0,
 			includeMatches: true,
 		});
-		const buttonIdx = results.findIndex((r) => r.item === "src/components/Button.tsx");
+		const buttonIdx = results.findIndex(
+			(r) => r.item === "src/components/Button.tsx",
+		);
 		const tsconfigIdx = results.findIndex((r) => r.item === "tsconfig.json");
 		expect(buttonIdx).not.toBe(-1);
 		expect(tsconfigIdx).not.toBe(-1);
@@ -479,72 +515,98 @@ describe("multi-word contact search", () => {
 	// "first last" — the most basic pattern
 	test('"john smith" finds John Smith', () => {
 		const results = seaq(people, "john smith", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"jane doe" finds Jane Doe', () => {
 		const results = seaq(people, "jane doe", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Jane", last: "Doe" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Jane", last: "Doe" }),
+		);
 	});
 
 	test('"robert johnson" finds Robert Johnson', () => {
 		const results = seaq(people, "robert johnson", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Robert", last: "Johnson" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Robert", last: "Johnson" }),
+		);
 	});
 
 	// partial first + partial last
 	test('"joh smi" finds John Smith', () => {
 		const results = seaq(people, "joh smi", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"rob joh" finds Robert Johnson', () => {
 		const results = seaq(people, "rob joh", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Robert", last: "Johnson" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Robert", last: "Johnson" }),
+		);
 	});
 
 	// first name + last initial
 	test('"john s" finds John Smith', () => {
 		const results = seaq(people, "john s", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"jane d" finds Jane Doe', () => {
 		const results = seaq(people, "jane d", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Jane", last: "Doe" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Jane", last: "Doe" }),
+		);
 	});
 
 	// first initial + last name
 	test('"j smith" finds John Smith', () => {
 		const results = seaq(people, "j smith", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"j doe" finds Jane Doe', () => {
 		const results = seaq(people, "j doe", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Jane", last: "Doe" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Jane", last: "Doe" }),
+		);
 	});
 
 	// concatenated abbreviations
 	test('"johsm" finds John Smith', () => {
 		const results = seaq(people, "johsm", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"robjoh" finds Robert Johnson', () => {
 		const results = seaq(people, "robjoh", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Robert", last: "Johnson" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Robert", last: "Johnson" }),
+		);
 	});
 
 	// typos in multi-word queries
 	test('"jonh smith" finds John Smith (typo in first name)', () => {
 		const results = seaq(people, "jonh smith", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test('"john smtih" finds John Smith (typo in last name)', () => {
 		const results = seaq(people, "john smtih", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 });
 
@@ -558,34 +620,47 @@ describe("middle name interference", () => {
 
 	test('"helen green" finds Helen Green despite middle name', () => {
 		const results = seaq(people, "helen green", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test('"hel gre" finds Helen Green despite middle name', () => {
 		const results = seaq(people, "hel gre", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test('"helgr" finds Helen Green despite middle name', () => {
 		const results = seaq(people, "helgr", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test('"helen g" finds Helen Green', () => {
 		const results = seaq(people, "helen g", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test('"h green" finds Helen Green', () => {
 		const results = seaq(people, "h green", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test('"helen green" ranks Helen Green above Helena Greco', () => {
-		const results = seaq(people, "helen green", { keys, includeMatches: true }) as SeaqResult<
-			(typeof people)[0]
-		>[];
-		const helenIdx = results.findIndex((r) => r.item.first === "Helen" && r.item.last === "Green");
+		const results = seaq(people, "helen green", {
+			keys,
+			includeMatches: true,
+		}) as SeaqResult<(typeof people)[0]>[];
+		const helenIdx = results.findIndex(
+			(r) => r.item.first === "Helen" && r.item.last === "Green",
+		);
 		const helenaIdx = results.findIndex((r) => r.item.first === "Helena");
 		expect(helenIdx).not.toBe(-1);
 		if (helenaIdx !== -1) {
@@ -643,17 +718,23 @@ describe("city + state search", () => {
 
 	test('"portland oregon" finds Portland, Oregon', () => {
 		const results = seaq(places, "portland oregon", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ city: "Portland", state: "Oregon" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ city: "Portland", state: "Oregon" }),
+		);
 	});
 
 	test('"austin texas" finds Austin, Texas', () => {
 		const results = seaq(places, "austin texas", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ city: "Austin", state: "Texas" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ city: "Austin", state: "Texas" }),
+		);
 	});
 
 	test('"port ore" finds Portland, Oregon', () => {
 		const results = seaq(places, "port ore", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ city: "Portland", state: "Oregon" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ city: "Portland", state: "Oregon" }),
+		);
 	});
 
 	test('"spring ill" finds Springfield, Illinois', () => {
@@ -665,7 +746,9 @@ describe("city + state search", () => {
 
 	test('"san fran" finds San Francisco', () => {
 		const results = seaq(places, "san fran", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ city: "San Francisco" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ city: "San Francisco" }),
+		);
 	});
 
 	test('"sf cal" finds San Francisco, California', () => {
@@ -679,7 +762,11 @@ describe("city + state search", () => {
 describe("author + title search", () => {
 	const books = [
 		{ title: "The Lord of the Rings", first: "J.R.R.", last: "Tolkien" },
-		{ title: "Harry Potter and the Sorcerer Stone", first: "J.K.", last: "Rowling" },
+		{
+			title: "Harry Potter and the Sorcerer Stone",
+			first: "J.K.",
+			last: "Rowling",
+		},
 		{ title: "The Great Gatsby", first: "F. Scott", last: "Fitzgerald" },
 		{ title: "Pride and Prejudice", first: "Jane", last: "Austen" },
 	];
@@ -687,22 +774,30 @@ describe("author + title search", () => {
 
 	test('"tolkien rings" finds Lord of the Rings', () => {
 		const results = seaq(books, "tolkien rings", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ last: "Tolkien" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ last: "Tolkien" }),
+		);
 	});
 
 	test('"rowling potter" finds Harry Potter', () => {
 		const results = seaq(books, "rowling potter", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ last: "Rowling" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ last: "Rowling" }),
+		);
 	});
 
 	test('"gatsby fitzgerald" finds The Great Gatsby', () => {
 		const results = seaq(books, "gatsby fitzgerald", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ last: "Fitzgerald" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ last: "Fitzgerald" }),
+		);
 	});
 
 	test('"jane austen" finds Pride and Prejudice', () => {
 		const results = seaq(books, "jane austen", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Jane", last: "Austen" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Jane", last: "Austen" }),
+		);
 	});
 
 	test('"austen pride" finds Pride and Prejudice', () => {
@@ -721,12 +816,16 @@ describe("token scoring edge cases", () => {
 
 	test("double space between tokens still finds result", () => {
 		const results = seaq(people, "john  smith", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test("leading/trailing spaces still finds result", () => {
 		const results = seaq(people, " john smith ", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test("only spaces returns empty", () => {
@@ -736,14 +835,21 @@ describe("token scoring edge cases", () => {
 
 	test("single-char tokens find results", () => {
 		const results = seaq(people, "j s", { keys });
-		expect(results).toContainEqual(expect.objectContaining({ first: "John", last: "Smith" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "John", last: "Smith" }),
+		);
 	});
 
 	test("more tokens than fields still works", () => {
 		// 3 tokens, 2 keys — should still find Helen Green
 		// "henry" isn't in Helen Green, so this needs typo tolerance
-		const results = seaq(people, "helen henry green", { keys: ["first", "last"], fuzziness: 0.2 });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		const results = seaq(people, "helen henry green", {
+			keys: ["first", "last"],
+			fuzziness: 0.2,
+		});
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test("one token matches nothing — reduced score but still found", () => {
@@ -753,7 +859,9 @@ describe("token scoring edge cases", () => {
 			limit: Infinity,
 			threshold: 0,
 		});
-		expect(results.some((r) => r.first === "Helen" && r.last === "Green")).toBe(true);
+		expect(results.some((r) => r.first === "Helen" && r.last === "Green")).toBe(
+			true,
+		);
 	});
 });
 
@@ -860,7 +968,9 @@ describe("bitmask regression guards", () => {
 			{ first: "Henry", last: "Greenberg" },
 		];
 		const results = seaq(people, "helen green", { keys: ["first", "last"] });
-		expect(results).toContainEqual(expect.objectContaining({ first: "Helen", last: "Green" }));
+		expect(results).toContainEqual(
+			expect.objectContaining({ first: "Helen", last: "Green" }),
+		);
 	});
 
 	test("fuzzy multi-word with partial overlap still finds results", () => {
@@ -874,7 +984,11 @@ describe("bitmask regression guards", () => {
 
 	test("fuzzy mode with zero char overlap correctly rejects", () => {
 		// All query chars completely absent from target
-		const results = seaq(["hello"], "xyz", { fuzziness: 0.5, limit: Infinity, threshold: 0 });
+		const results = seaq(["hello"], "xyz", {
+			fuzziness: 0.5,
+			limit: Infinity,
+			threshold: 0,
+		});
 		expect(results).toHaveLength(0);
 	});
 });

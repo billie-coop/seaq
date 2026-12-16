@@ -74,7 +74,13 @@ export function scoreIndexed<T>(
 		if (row === undefined || row.item !== item) {
 			const text = prep(item as T);
 			const lower = lowercase(text);
-			rows[r] = { item, text, lower, mask: charMask(lower), starts: wordStartMask(lower) };
+			rows[r] = {
+				item,
+				text,
+				lower,
+				mask: charMask(lower),
+				starts: wordStartMask(lower),
+			};
 			index.lastQuery = null;
 		}
 	}
@@ -87,7 +93,8 @@ export function scoreIndexed<T>(
 		!fuzziness &&
 		last !== null &&
 		query.startsWith(last) &&
-		(query.length === last.length || (query.charCodeAt(last.length) & 0xfc00) !== 0xdc00)
+		(query.length === last.length ||
+			(query.charCodeAt(last.length) & 0xfc00) !== 0xdc00)
 			? index.lastHits
 			: null;
 

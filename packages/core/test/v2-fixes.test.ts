@@ -30,24 +30,34 @@ describe("fix: limit <= 0 returns []", () => {
 
 describe("fix: null/undefined list entries are skipped, not crashed on", () => {
 	test("undefined entries in a keyless list do not throw", () => {
-		expect(seaq(["alpha", undefined as unknown as string, "beta"], "alp")).toEqual(["alpha"]);
+		expect(
+			seaq(["alpha", undefined as unknown as string, "beta"], "alp"),
+		).toEqual(["alpha"]);
 	});
 
 	test('null entries never match (not even the query "null")', () => {
-		expect(seaq([null as unknown as string, "null hypothesis"], "null")).toEqual([
-			"null hypothesis",
-		]);
+		expect(
+			seaq([null as unknown as string, "null hypothesis"], "null"),
+		).toEqual(["null hypothesis"]);
 	});
 
 	test("sparse arrays work", () => {
 		// eslint-style sparse array — hole reads as undefined
 		const sparse: (string | undefined)[] = ["alpha", "beta"];
 		sparse[5] = "alphabet";
-		expect(seaq(sparse as string[], "alpha", { fuzziness: 0 })).toEqual(["alpha", "alphabet"]);
+		expect(seaq(sparse as string[], "alpha", { fuzziness: 0 })).toEqual([
+			"alpha",
+			"alphabet",
+		]);
 	});
 
 	test("null/undefined entries skipped in keyed object lists", () => {
-		const items = [{ name: "Ada" }, null, undefined, { name: "Adam" }] as Array<{ name: string }>;
+		const items = [
+			{ name: "Ada" },
+			null,
+			undefined,
+			{ name: "Adam" },
+		] as Array<{ name: string }>;
 		const results = seaq(items, "ada", { keys: ["name"], fuzziness: 0 });
 		expect(results).toEqual([{ name: "Ada" }, { name: "Adam" }]);
 	});
@@ -69,12 +79,16 @@ describe("fix: fuzziness is clamped to [0, 1]", () => {
 
 	test("fuzziness 1.5 behaves identically to fuzziness 1", () => {
 		const list = ["apple", "grape", "pineapple"];
-		expect(seaq(list, "aple", { fuzziness: 1.5 })).toEqual(seaq(list, "aple", { fuzziness: 1 }));
+		expect(seaq(list, "aple", { fuzziness: 1.5 })).toEqual(
+			seaq(list, "aple", { fuzziness: 1 }),
+		);
 	});
 
 	test("negative fuzziness behaves like strict mode", () => {
 		const list = ["hello", "help"];
-		expect(seaq(list, "helx", { fuzziness: -1 })).toEqual(seaq(list, "helx", { fuzziness: 0 }));
+		expect(seaq(list, "helx", { fuzziness: -1 })).toEqual(
+			seaq(list, "helx", { fuzziness: 0 }),
+		);
 	});
 });
 
@@ -141,7 +155,10 @@ describe("fix: joined-mode includeMatches returns per-field matches", () => {
 
 	test("array-traversal keys produce one match per matched value", () => {
 		const people = [
-			{ name: "Charlie", emails: [{ address: "charlie@work.com" }, { address: "c@home.com" }] },
+			{
+				name: "Charlie",
+				emails: [{ address: "charlie@work.com" }, { address: "c@home.com" }],
+			},
 		];
 		const results = seaq(people, "work", {
 			keys: ["emails.address"],
@@ -163,20 +180,29 @@ describe("fix: exact matches highlight the full value", () => {
 
 describe("unchanged behavior: deferred position collection (perf refactor guards)", () => {
 	test("string array matches unchanged", () => {
-		const results = seaq(["hello", "world"], "hel", { includeMatches: true, fuzziness: 0 });
+		const results = seaq(["hello", "world"], "hel", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results[0].matches[0].value).toBe("hello");
 		expect(results[0].matches[0].key).toBeUndefined();
 		expect(results[0].matches[0].indices).toEqual([[0, 2]]);
 	});
 
 	test("number array matches unchanged", () => {
-		const results = seaq([123, 456], "45", { includeMatches: true, fuzziness: 0 });
+		const results = seaq([123, 456], "45", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results[0].matches[0].value).toBe("456");
 		expect(results[0].matches[0].indices).toEqual([[0, 1]]);
 	});
 
 	test("keyless object (JSON) matches unchanged", () => {
-		const results = seaq([{ x: "hello" }], "hello", { includeMatches: true, fuzziness: 0 });
+		const results = seaq([{ x: "hello" }], "hello", {
+			includeMatches: true,
+			fuzziness: 0,
+		});
 		expect(results[0].matches[0].value).toBe(JSON.stringify({ x: "hello" }));
 		expect(results[0].matches[0].indices.length).toBeGreaterThan(0);
 	});
@@ -236,15 +262,25 @@ describe("cache option", () => {
 	test("cached results are identical across strict and fuzzy", () => {
 		const uncachedStrict = seaq(ManyContacts, "helen", { keys, fuzziness: 0 });
 		seaq(ManyContacts, "helen", { keys, fuzziness: 0, cache: true });
-		const cachedStrict = seaq(ManyContacts, "helen", { keys, fuzziness: 0, cache: true });
+		const cachedStrict = seaq(ManyContacts, "helen", {
+			keys,
+			fuzziness: 0,
+			cache: true,
+		});
 		expect(cachedStrict).toEqual(uncachedStrict);
 	});
 
 	test("different key sets do not collide in the cache", () => {
 		const items = [{ a: "apple", b: "zebra" }];
-		expect(seaq(items, "apple", { keys: ["a"], cache: true, fuzziness: 0 })).toHaveLength(1);
-		expect(seaq(items, "apple", { keys: ["b"], cache: true, fuzziness: 0 })).toHaveLength(0);
-		expect(seaq(items, "zebra", { keys: ["b"], cache: true, fuzziness: 0 })).toHaveLength(1);
+		expect(
+			seaq(items, "apple", { keys: ["a"], cache: true, fuzziness: 0 }),
+		).toHaveLength(1);
+		expect(
+			seaq(items, "apple", { keys: ["b"], cache: true, fuzziness: 0 }),
+		).toHaveLength(0);
+		expect(
+			seaq(items, "zebra", { keys: ["b"], cache: true, fuzziness: 0 }),
+		).toHaveLength(1);
 	});
 
 	test("cache works together with includeMatches", () => {
@@ -261,6 +297,8 @@ describe("cache option", () => {
 	});
 
 	test("plain string lists ignore the cache option safely", () => {
-		expect(seaq(["apple", "banana"], "app", { cache: true })).toEqual(["apple"]);
+		expect(seaq(["apple", "banana"], "app", { cache: true })).toEqual([
+			"apple",
+		]);
 	});
 });

@@ -124,7 +124,9 @@ export function searchSeaqV1(
 	return {
 		results: top.map((item) => dataset.displayFn(item)),
 		highlighted: top.map((item) => {
-			return buildFieldsHtml(item, dataset.keys, (val) => highlightTerms(val, terms));
+			return buildFieldsHtml(item, dataset.keys, (val) =>
+				highlightTerms(val, terms),
+			);
 		}),
 		items: top,
 		timeMs,
@@ -134,8 +136,12 @@ export function searchSeaqV1(
 
 // ── Fuse.js ──
 
-let fuseCache: { data: unknown[]; keys: string[]; configKey: string; index: Fuse<unknown> } | null =
-	null;
+let fuseCache: {
+	data: unknown[];
+	keys: string[];
+	configKey: string;
+	index: Fuse<unknown>;
+} | null = null;
 
 function fuseConfigKey(keys: string[], config: FuseConfig): string {
 	return JSON.stringify({
@@ -158,7 +164,11 @@ export function searchFuse(
 
 	const { result, timeMs } = timed(() => {
 		let fuse: Fuse<unknown>;
-		if (config.preIndexed && fuseCache?.data === dataset.data && fuseCache.configKey === ck) {
+		if (
+			config.preIndexed &&
+			fuseCache?.data === dataset.data &&
+			fuseCache.configKey === ck
+		) {
 			fuse = fuseCache.index;
 		} else {
 			const opts: ConstructorParameters<typeof Fuse>[1] = {
@@ -186,14 +196,21 @@ export function searchFuse(
 		buildFieldsHtml(r.item, dataset.keys, (val, key) => {
 			if (!key) {
 				const match = r.matches?.[0];
-				if (match) return highlightRanges(val, match.indices as unknown as [number, number][]);
+				if (match)
+					return highlightRanges(
+						val,
+						match.indices as unknown as [number, number][],
+					);
 				return esc(val);
 			}
 			// Try range-based highlighting for the first match on this key
 			for (const m of r.matches ?? []) {
 				if (m.key === key && m.value) {
 					if (val === m.value) {
-						return highlightRanges(val, m.indices as unknown as [number, number][]);
+						return highlightRanges(
+							val,
+							m.indices as unknown as [number, number][],
+						);
 					}
 					// Array field: val is comma-joined, m.value is a single element
 					const idx = val.indexOf(m.value);
@@ -233,7 +250,8 @@ export function clearFuseCache() {
 
 // ── MiniSearch ──
 
-let miniCache: { data: unknown[]; keys: string[]; index: MiniSearch } | null = null;
+let miniCache: { data: unknown[]; keys: string[]; index: MiniSearch } | null =
+	null;
 
 function flattenKeys(keys: string[]): string[] {
 	return keys.map((k) => k.replace(/\./g, "_"));
@@ -249,7 +267,9 @@ function flattenItem(item: unknown, keys: string[]): Record<string, string> {
 		for (const part of parts) {
 			if (val == null) break;
 			if (Array.isArray(val)) {
-				val = val.map((v) => String((v as Record<string, unknown>)?.[part] ?? "")).join(" ");
+				val = val
+					.map((v) => String((v as Record<string, unknown>)?.[part] ?? ""))
+					.join(" ");
 				break;
 			}
 			val = (val as Record<string, unknown>)[part];
@@ -305,7 +325,9 @@ export function searchMiniSearch(
 	const topItems = topResults.map((r) => unwrap(dataset.data[r.id as number]));
 	const highlighted = topResults.map((r, i) => {
 		const terms = Object.keys(r.match);
-		return buildFieldsHtml(topItems[i], dataset.keys, (val) => highlightTerms(val, terms));
+		return buildFieldsHtml(topItems[i], dataset.keys, (val) =>
+			highlightTerms(val, terms),
+		);
 	});
 
 	return {
@@ -344,7 +366,9 @@ export function searchUFuzzy(
 							if (val == null) break;
 							if (Array.isArray(val)) {
 								val = val
-									.map((v) => String((v as Record<string, unknown>)?.[part] ?? ""))
+									.map((v) =>
+										String((v as Record<string, unknown>)?.[part] ?? ""),
+									)
 									.join(" ");
 								break;
 							}
@@ -367,25 +391,39 @@ export function searchUFuzzy(
 				: {}),
 		});
 		const [idxs, info, order] = uf.search(haystack, query);
-		if (!idxs) return { entries: [] as { idx: number; ranges: number[] | null }[], haystack };
+		if (!idxs)
+			return {
+				entries: [] as { idx: number; ranges: number[] | null }[],
+				haystack,
+			};
 		if (!info || !order) {
-			return { entries: Array.from(idxs).map((idx) => ({ idx, ranges: null })), haystack };
+			return {
+				entries: Array.from(idxs).map((idx) => ({ idx, ranges: null })),
+				haystack,
+			};
 		}
 		return {
-			entries: order.map((oi) => ({ idx: unwrap(info.idx[oi]), ranges: info.ranges[oi] ?? null })),
+			entries: order.map((oi) => ({
+				idx: unwrap(info.idx[oi]),
+				ranges: info.ranges[oi] ?? null,
+			})),
 			haystack,
 		};
 	});
 
 	const { entries, haystack } = result;
-	const valid = entries.slice(0, 10).filter((e) => e.idx != null && e.idx < dataset.data.length);
+	const valid = entries
+		.slice(0, 10)
+		.filter((e) => e.idx != null && e.idx < dataset.data.length);
 	const topItems = valid.map((e) => unwrap(dataset.data[e.idx]));
 	const isStr = isStringArray(dataset.data);
 	const highlighted = valid.map((e) => {
 		if (isStr && e.ranges) {
 			// String data: highlight the actual string with uFuzzy's ranges
-			return uFuzzy.highlight(unwrap(haystack[e.idx]), e.ranges, (part, matched) =>
-				matched ? `<mark>${esc(part)}</mark>` : esc(part),
+			return uFuzzy.highlight(
+				unwrap(haystack[e.idx]),
+				e.ranges,
+				(part, matched) => (matched ? `<mark>${esc(part)}</mark>` : esc(part)),
 			);
 		}
 		// Object data: highlight query terms in field values
@@ -428,8 +466,10 @@ export function searchFuzzysort(
 				: null;
 
 		if (isStringArray(dataset.data)) {
-			const targets = (cached as Snapshot | null) ?? fuzzysort.snapshot(dataset.data);
-			if (config.preIndexed) fuzzysortCache = { data: dataset.data, keys, targets };
+			const targets =
+				(cached as Snapshot | null) ?? fuzzysort.snapshot(dataset.data);
+			if (config.preIndexed)
+				fuzzysortCache = { data: dataset.data, keys, targets };
 			const res = fuzzysort.go(query, targets, opts);
 			return {
 				total: res.total,
@@ -444,7 +484,8 @@ export function searchFuzzysort(
 			fuzzysort.snapshot(dataset.data, {
 				keys: keys.map((key) => (item: unknown) => resolveKey(item, key)),
 			});
-		if (config.preIndexed) fuzzysortCache = { data: dataset.data, keys, targets };
+		if (config.preIndexed)
+			fuzzysortCache = { data: dataset.data, keys, targets };
 		const res = fuzzysort.go(query, targets, opts);
 		return {
 			total: res.total,
@@ -460,7 +501,9 @@ export function searchFuzzysort(
 		}
 		return buildFieldsHtml(item, keys, (val, key) => {
 			const r = perKey[keys.indexOf(key)];
-			return r && r.target === val ? highlightIndexes(val, r.indexes) : esc(val);
+			return r && r.target === val
+				? highlightIndexes(val, r.indexes)
+				: esc(val);
 		});
 	});
 
@@ -479,7 +522,8 @@ export function clearFuzzysortCache() {
 
 // ── Lunr ──
 
-let lunrCache: { data: unknown[]; keys: string[]; index: lunr.Index } | null = null;
+let lunrCache: { data: unknown[]; keys: string[]; index: lunr.Index } | null =
+	null;
 
 export function searchLunr(
 	dataset: DatasetConfig,
@@ -550,7 +594,9 @@ export function searchLunr(
 	// Lunr stems words (e.g. "running" → "run") which causes partial highlights.
 	const lunrTerms = query.trim().split(/\s+/).filter(Boolean);
 	const highlighted = topResults.map((_r, i) => {
-		return buildFieldsHtml(topItems[i], dataset.keys, (val) => highlightTerms(val, lunrTerms));
+		return buildFieldsHtml(topItems[i], dataset.keys, (val) =>
+			highlightTerms(val, lunrTerms),
+		);
 	});
 
 	return {
@@ -591,7 +637,10 @@ function mergeRanges(ranges: [number, number][]): [number, number][] {
 	return merged;
 }
 
-function highlightRanges(text: string, ranges: readonly (readonly [number, number])[]): string {
+function highlightRanges(
+	text: string,
+	ranges: readonly (readonly [number, number])[],
+): string {
 	if (ranges.length === 0) return esc(text);
 	const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
 	let html = "";
@@ -612,7 +661,9 @@ function highlightIndexes(text: string, indexes: readonly number[]): string {
 function highlightTerms(text: string, terms: string[]): string {
 	if (terms.length === 0) return esc(text);
 	const sorted = [...terms].sort((a, b) => b.length - a.length);
-	const pattern = sorted.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+	const pattern = sorted
+		.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+		.join("|");
 	const re = new RegExp(pattern, "gi");
 	let html = "";
 	let last = 0;
@@ -633,7 +684,9 @@ function resolveKey(item: unknown, key: string): string {
 	for (const part of parts) {
 		if (val == null) break;
 		if (Array.isArray(val)) {
-			return val.map((v) => String((v as Record<string, unknown>)?.[part] ?? "")).join(", ");
+			return val
+				.map((v) => String((v as Record<string, unknown>)?.[part] ?? ""))
+				.join(", ");
 		}
 		val = (val as Record<string, unknown>)[part];
 	}
