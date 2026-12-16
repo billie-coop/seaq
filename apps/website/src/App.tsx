@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CustomDataPanel } from "./components/CustomDataPanel";
 import { DatasetPicker } from "./components/DatasetPicker";
 import { Hero } from "./components/Hero";
+import { Comparison } from "./components/Comparison";
 import { Reference } from "./components/Reference";
 import { ResultsColumn } from "./components/ResultsColumn";
 import { SearchInput } from "./components/SearchInput";
@@ -112,11 +113,12 @@ export const defaultConfigs: EngineConfigs = {
 	seaq: { fuzziness: 0.2, limit: 10, threshold: 0.3, cache: "auto" },
 	seaqv1: { fuzziness: 0.2 },
 	fuzzysort: { threshold: 0.5, limit: 10, preIndexed: true },
+	// Fuse.js's own defaults
 	fuse: {
-		threshold: 0.4,
+		threshold: 0.6,
 		distance: 100,
 		ignoreLocation: false,
-		minMatchCharLength: 2,
+		minMatchCharLength: 1,
 		isCaseSensitive: false,
 		preIndexed: true,
 	},
@@ -124,8 +126,9 @@ export const defaultConfigs: EngineConfigs = {
 		fuzzy: 0.2,
 		prefix: true,
 		combineWith: "OR",
-		fuzzyWeight: 1,
-		prefixWeight: 0.8,
+		// MiniSearch's own weights; prefix and fuzzy search are off by default
+		fuzzyWeight: 0.45,
+		prefixWeight: 0.375,
 		preIndexed: true,
 	},
 	ufuzzy: { intraMode: 1, intraSub: 1, intraTrn: 1, intraDel: 1 },
@@ -517,6 +520,7 @@ export function App() {
 							))}
 						</div>
 					</section>
+					<Comparison />
 				</div>
 			</main>
 			<Footer />

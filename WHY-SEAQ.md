@@ -27,24 +27,24 @@ library answers in microseconds.
 
 | Library    | Time  | vs best |
 |------------|------:|--------:|
-| seaq       |  4 us |    1.0x |
-| fuzzysort  |  6 us |    1.3x |
-| uFuzzy     | 10 us |    2.2x |
-| Fuse.js    | 16 us |    3.7x |
-| MiniSearch | 24 us |    5.5x |
+| seaq       |  5 us |    1.0x |
+| fuzzysort  |  5 us |    1.1x |
+| uFuzzy     | 10 us |    1.9x |
+| Fuse.js    | 16 us |    3.1x |
+| MiniSearch | 23 us |    4.6x |
 
 ### File picker: "btn" across 21 file paths
 
 | Library    | Time  | vs best | Found `Button.tsx`? |
 |------------|------:|--------:|:-------------------:|
 | seaq       |  3 us |    1.0x | Yes                 |
-| fuzzysort  |  4 us |    1.5x | No                  |
-| uFuzzy     |  5 us |    1.9x | No                  |
-| Fuse.js    | 16 us |    5.6x | No                  |
-| MiniSearch | 24 us |    8.3x | No                  |
+| fuzzysort  |  4 us |    1.3x | No                  |
+| uFuzzy     |  5 us |    1.6x | No                  |
+| Fuse.js    | 15 us |    4.6x | No                  |
+| MiniSearch | 23 us |    6.9x | No                  |
 
-On lists this small every library answers in microseconds, and seaq is fastest
-on both. seaq is the only library
+On lists this small every library answers in microseconds; seaq is fastest on
+both, with fuzzysort close behind on the palette. seaq is the only library
 that matched "btn" to `Button.tsx`. fuzzysort finds it
 as a subsequence, but the score falls below its default 0.5 threshold.
 
@@ -85,27 +85,27 @@ seaq runs with `cache: false` here so every run is a true first search.
 
 | Library    |   Time  | vs best |
 |------------|--------:|--------:|
-| uFuzzy     |  279 us |    1.0x |
-| fuzzysort  |  606 us |    2.2x |
-| seaq       | 2.00 ms |    7.2x |
-| MiniSearch | 10.1 ms |   36.3x |
-| Fuse.js    | 15.3 ms |   55.0x |
-| Lunr       | 59.6 ms |  213.8x |
+| uFuzzy     |  267 us |    1.0x |
+| fuzzysort  |  598 us |    2.2x |
+| seaq       | 2.34 ms |    8.8x |
+| MiniSearch | 9.87 ms |   37.0x |
+| Fuse.js    | 14.8 ms |   55.3x |
+| Lunr       | 58.0 ms |  217.3x |
 
 ### 20K cities, searching "san"
 
 | Library    |    Time  | vs best |
 |------------|--------: |--------:|
-| uFuzzy     |   995 us |    1.0x |
-| seaq       |  3.75 ms |    3.8x |
-| fuzzysort  |  5.85 ms |    5.9x |
-| Fuse.js    | 18.7 ms  |   18.8x |
-| MiniSearch | 28.4 ms  |   28.5x |
-| Lunr       |  169 ms  |  169.6x |
+| uFuzzy     |   999 us |    1.0x |
+| seaq       |  4.44 ms |    4.4x |
+| fuzzysort  |  5.71 ms |    5.7x |
+| Fuse.js    | 18.5 ms  |   18.5x |
+| MiniSearch | 29.2 ms  |   29.3x |
+| Lunr       |  160 ms  |  160.5x |
 
 uFuzzy is fastest here because it only searches flat string arrays. seaq and
-fuzzysort trade places: fuzzysort is 3.3x faster on 10K short names, and seaq is
-1.6x faster on 20K cities. seaq is 5-45x faster than Fuse.js, MiniSearch, and
+fuzzysort trade places: fuzzysort is 3.9x faster on 10K short names, and seaq is
+1.3x faster on 20K cities. seaq is 4-36x faster than Fuse.js, MiniSearch, and
 Lunr, which pay to build an index they will never reuse. (fuzzysort's
 prepared-target cache is cleared before each run so it starts cold too.)
 
@@ -122,9 +122,9 @@ seaq(cities, "san", { keys: ["name", "state"] })
 | Size       |   Time   | Results |
 |------------|----------|--------:|
 | 20 cities  |     5 us |       1 |
-| 200 cities |    37 us |      10 |
-| 2K cities  |   334 us |      10 |
-| 20K cities |  3.58 ms |      10 |
+| 200 cities |    44 us |      10 |
+| 2K cities  |   435 us |      10 |
+| 20K cities |  4.23 ms |      10 |
 
 These are first searches (`cache: false`). Searching the same list again builds
 an index automatically, so there is still nothing to build, rebuild, or
@@ -184,11 +184,11 @@ new dataset; seaq just scans it.
 
 | Library    |  Time  | vs best |
 |------------|-------:|--------:|
-| uFuzzy     |  32 us |    1.0x |
-| fuzzysort  |  57 us |    1.8x |
-| seaq       |  93 us |    2.9x |
-| MiniSearch | 421 us |   13.0x |
-| Fuse.js    | 670 us |   20.7x |
+| uFuzzy     |  33 us |    1.0x |
+| fuzzysort  |  55 us |    1.7x |
+| seaq       | 104 us |    3.2x |
+| MiniSearch | 420 us |   12.7x |
+| Fuse.js    | 657 us |   19.9x |
 
 The seaq row passes `cache: false`. With the default, seaq indexes an array on
 its second search, so a new array each render is simply scanned and nothing is
@@ -209,12 +209,12 @@ use it. `seaq no index` passes `cache: false` and scans every time.
 | Library       |   Time  | vs best |
 |---------------|--------:|--------:|
 | fuzzysort     |   19 us |    1.0x |
-| MiniSearch    |   22 us |    1.1x |
-| Lunr          |   51 us |    2.7x |
-| uFuzzy        |  276 us |   14.4x |
-| seaq          |  366 us |   19.0x |
-| seaq no index | 1.94 ms |  101.2x |
-| Fuse.js       | 11.8 ms |  611.5x |
+| MiniSearch    |   23 us |    1.2x |
+| Lunr          |   61 us |    3.3x |
+| uFuzzy        |  318 us |   17.1x |
+| seaq          |  385 us |   20.7x |
+| seaq no index | 2.22 ms |  119.6x |
+| Fuse.js       | 12.1 ms |  648.3x |
 
 fuzzysort's index is an immutable `fuzzysort.snapshot()`.
 
@@ -222,23 +222,23 @@ fuzzysort's index is an immutable `fuzzysort.snapshot()`.
 
 | Library       | Total   | Per keystroke |
 |---------------|--------:|--------------:|
-| MiniSearch    |  256 us |        37 us  |
+| MiniSearch    |  252 us |        36 us  |
 | fuzzysort     |  398 us |        57 us  |
-| Lunr          |  687 us |        98 us  |
-| uFuzzy        | 2.17 ms |       309 us  |
-| seaq          | 3.92 ms |       560 us  |
-| seaq no index | 13.9 ms |      1.99 ms  |
-| Fuse.js       | 91.2 ms |      13.0 ms  |
+| Lunr          |  704 us |       101 us  |
+| uFuzzy        | 2.23 ms |       319 us  |
+| seaq          | 5.02 ms |       717 us  |
+| seaq no index | 16.4 ms |      2.34 ms  |
+| Fuse.js       | 89.1 ms |      12.7 ms  |
 
-seaq's index makes repeated searches 3.5-5.3x faster than scanning, but MiniSearch
-is still 15-17x faster than seaq when it can reuse its index, and fuzzysort is
-10-19x faster. uFuzzy scans without an index and is still 1.3-1.8x faster than
+seaq's index makes repeated searches 3.3-5.8x faster than scanning, but MiniSearch
+is still 17-20x faster than seaq when it can reuse its index, and fuzzysort is
+13-20x faster. uFuzzy scans without an index and is still 1.2-2.3x faster than
 seaq's index. Those gaps are real. MiniSearch and Lunr look up whole words.
 fuzzysort's snapshot only re-checks the previous matches when the query grows by
 a keystroke; seaq does that only with `fuzziness: 0`, because a typo-tolerant
 search can match items the previous query didn't.
 
-But look at seaq's absolute time: **0.56 ms per keystroke** on this machine
+But look at seaq's absolute time: **0.72 ms per keystroke** on this machine
 (Node.js on Apple Silicon), well under the 16 ms frame budget for 60fps UI.
 Slower devices will take longer, so measure on the ones you target.
 
@@ -256,22 +256,22 @@ of a firehose of garbage.
 
 | Query      | v1 time  | v1 results | v2 time  | v2 results | Speedup |
 |------------|----------|-----------:|----------|-----------:|--------:|
-| "san"      | 4.08 ms  |      1,894 | 3.04 ms  |      2,183 |    1.3x |
-| "new york" | 3.88 ms  |          3 | 2.25 ms  |          4 |    1.7x |
-| "los ang"  | 3.86 ms  |          5 | 2.33 ms  |         44 |    1.7x |
+| "san"      | 3.87 ms  |      1,894 | 3.36 ms  |      2,251 |    1.2x |
+| "new york" | 3.63 ms  |          3 | 2.39 ms  |          4 |    1.5x |
+| "los ang"  | 3.59 ms  |          5 | 2.49 ms  |         47 |    1.4x |
 
-The core scoring engine is 1.3-1.7x faster through pre-lowered targets, bitmask
+The core scoring engine is 1.2-1.5x faster through pre-lowered targets, bitmask
 pre-filtering, and a quadratic miss penalty, while matching more: shorthand,
-swapped letters, and words in any order, which is why "los ang" finds 44 cities
-instead of 5. A short query like "san" gains the least, because v2 finds and
+swapped letters, accents, and words in any order, which is why "los ang" finds
+47 cities instead of 5. A short query like "san" gains the least, because v2 finds and
 scores more matches for it.
 
 ### The real v2 win: limit + threshold
 
 | Query  | v1 time  | v1 results | v2 time  | v2 results |
 |--------|----------|-----------:|----------|-----------:|
-| "san"  | 4.13 ms  |      1,894 | 2.70 ms  |         10 |
-| "na"   | 4.67 ms  |      4,808 | 3.02 ms  |         10 |
+| "san"  | 3.81 ms  |      1,894 | 3.02 ms  |         10 |
+| "na"   | 4.33 ms  |      4,808 | 3.72 ms  |         10 |
 
 v1 scored and sorted every item, then you called `.slice(0, 10)` to get the top
 results. A query like "nath" on 10K contacts returned 9,756 results -- 97.5%
@@ -279,8 +279,25 @@ garbage.
 
 v2 defaults to `{ limit: 10, threshold: 0.3 }`. The threshold drops results
 scoring below 30% of the best match. The heap keeps only the top N without a
-full sort. You get 10 good results instead of 9,756 bad ones, and it is about
-1.5x faster too.
+full sort. You get 10 good results instead of 9,756 bad ones, and it is 1.2-1.3x
+faster too.
+
+---
+
+## 9. Result quality
+
+Speed only matters if the right result comes first. The playground's "How they
+compare" section and [Result quality](packages/core/README.md#result-quality)
+in the README run the same searches through every library: 72 written by hand,
+and 1,596 made from random contacts, cities and language names the way people
+type them, on a seed seaq's ranking wasn't tuned on.
+
+seaq puts the intended record first in 97% of the generated searches;
+MiniSearch 89%, uFuzzy 77%, Fuse.js 72%, fuzzysort 58%. Where others do better:
+a letter typed twice ("saanchez"), which MiniSearch, uFuzzy and Fuse.js find
+far more often, and raw speed, where fuzzysort and MiniSearch answer many times
+faster once indexed. The searches were chosen while working on seaq, so take
+them as one view, and try your own data in the playground.
 
 ---
 
@@ -300,6 +317,11 @@ full sort. You get 10 good results instead of 9,756 bad ones, and it is about
 - You search short strings (file names, commands, names) and never need typo
   tolerance -- it only matches characters in order, so "jonh" won't find "John"
 - Data is static enough to `snapshot()` once and you want the fastest typing
+
+**Consider MiniSearch, uFuzzy or Fuse.js when:**
+
+- Your users often type a letter twice ("saanchez"); they find those names more
+  often than seaq does
 
 **Consider MiniSearch or Lunr when:**
 

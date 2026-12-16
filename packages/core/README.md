@@ -212,6 +212,30 @@ interface SeaqMatch {
 | Index | automatic | optional | required | required | no | required |
 | Zero dependencies | yes | yes | yes | yes | yes | yes |
 
+## Result quality
+
+Fast is only useful if the right result comes first. `bun run report libraries` runs the same searches through every library in the [playground](https://billie-coop.github.io/seaq/), with the settings the playground starts with, and the playground shows the same numbers under "How they compare".
+
+- **Hand-written searches:** 72 searches a person would make, each with the results they'd want, over the playground's cities, contacts, books and phrases, plus CLDR language names searched like a language picker.
+- **Generated searches:** 1,596 searches made from random contacts, cities and languages the way people type them: a name's first letters, the first name only, words reordered, accents dropped, a letter dropped, doubled or swapped, "city state". A hit is the record the search came from coming first (or in the top 3). These use seed 2, which seaq's ranking wasn't tuned on.
+- **Times** are the median search once each library's index is built, in Node on one machine.
+
+| | seaq 2 | seaq 1.x | fuzzysort | Fuse.js | MiniSearch | uFuzzy | Lunr |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hand-written searches right (of 72) | **69** | 53 | 61 | 56 | 55 | 49 | 31 |
+| Generated searches, first | **97%** | 76% | 58% | 72% | 89% | 77% | 36% |
+| Generated searches, top 3 | **98%** | 79% | 59% | 81% | 92% | 79% | 46% |
+| Median search, 1,000 contacts | 132 µs | 498 µs | **4 µs** | 6.3 ms | 29 µs | 757 µs | 252 µs |
+| Median search, 20,063 cities | 906 µs | 9.0 ms | **19 µs** | 47 ms | 345 µs | 1.9 ms | 7.8 ms |
+
+Where others do better:
+
+- **A letter typed twice** ("saanchez"): MiniSearch, uFuzzy and Fuse.js find the name far more often. For last names typed that way, MiniSearch puts the person first 97% of the time, uFuzzy 95% and Fuse.js 89%, against seaq's 59%. seaq prefers matching every letter, however scattered, to a close match with one letter missing. For city names typed that way, Fuse.js gets 95%, MiniSearch 93% and uFuzzy 91%, against 78%.
+- **Speed:** fuzzysort answers 30-50x faster than seaq once its snapshot is built, and MiniSearch 3-5x faster. Both rank well when people type whole names or prefixes. fuzzysort has no typo tolerance: with a letter dropped it finds the name about 20% of the time, and with one doubled or swapped, almost never.
+- **Exact city names:** Fuse.js puts the largest city with a name first for all of the 500 largest cities; seaq does for 96%, sometimes ranking a namesake first.
+
+Read these with care: the hand-written searches and the kinds of generated search were chosen while working on seaq, the playground configures some libraries (prefix and fuzzy search for MiniSearch, which are off by default, one typo for uFuzzy, wildcards for Lunr; Fuse.js and fuzzysort run with their own defaults), and every library can be tuned further. The full tables, by kind of search, are in the report's output.
+
 ## When to use seaq
 
 **seaq is a good fit when:**
@@ -228,6 +252,7 @@ interface SeaqMatch {
 - You repeatedly search a large static dataset and need the most throughput -- MiniSearch and Lunr use inverted indexes that answer word queries in microseconds. seaq's automatic index closes much of the gap, but an inverted index still wins on raw repeated-query speed
 - You only search flat string arrays and need maximum throughput -- uFuzzy is purpose-built for this
 - You never need typo tolerance and want the fastest search while the user types -- fuzzysort only matches characters in order, and its `snapshot()` re-checks only the previous matches on each keystroke
+- Your users often type a letter twice -- MiniSearch, uFuzzy and Fuse.js find those names more often (see [Result quality](#result-quality))
 - You need features like stemming, stopwords, or boolean queries -- Lunr and MiniSearch have full-text search capabilities that seaq does not
 
 For benchmark methodology and detailed performance numbers, see [BENCHMARKS.md](https://github.com/billie-coop/seaq/blob/main/BENCHMARKS.md).

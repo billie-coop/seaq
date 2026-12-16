@@ -458,8 +458,8 @@ function FuseControls({
 				options={[
 					{ value: "0.1", label: "0.1 (strict)" },
 					{ value: "0.2", label: "0.2" },
-					{ value: "0.4", label: "0.4 (default)" },
-					{ value: "0.6", label: "0.6 (loose)" },
+					{ value: "0.4", label: "0.4" },
+					{ value: "0.6", label: "0.6 (default)" },
 					{ value: "0.8", label: "0.8" },
 				]}
 				onChange={(v) => onChange({ threshold: Number(v) })}
