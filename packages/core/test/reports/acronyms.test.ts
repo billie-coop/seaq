@@ -9,17 +9,29 @@ import { acronymCases } from "../fixtures/acronyms";
 
 const libraries: Array<[string, (list: string[], q: string) => string[]]> = [
 	["seaq", (list, q) => seaq(list, q)],
-	["fuse.js", (list, q) => new Fuse(list, { threshold: 0.6 }).search(q).map((r) => r.item)],
-	["fuzzysort", (list, q) => fuzzysort.go(q, list, { limit: 0 }).map((r) => r.target)],
+	[
+		"fuse.js",
+		(list, q) =>
+			new Fuse(list, { threshold: 0.6 }).search(q).map((r) => r.item),
+	],
+	[
+		"fuzzysort",
+		(list, q) => fuzzysort.go(q, list, { limit: 0 }).map((r) => r.target),
+	],
 	[
 		"minisearch",
 		(list, q) => {
 			const ms = new MiniSearch({ fields: ["text"], storeFields: ["text"] });
 			ms.addAll(list.map((text, id) => ({ id, text })));
-			return ms.search(q, { prefix: true, fuzzy: 0.2 }).map((r) => r.text as string);
+			return ms
+				.search(q, { prefix: true, fuzzy: 0.2 })
+				.map((r) => r.text as string);
 		},
 	],
-	["ufuzzy", (list, q) => (new uFuzzy().search(list, q)[0] ?? []).map((i) => list[i])],
+	[
+		"ufuzzy",
+		(list, q) => (new uFuzzy().search(list, q)[0] ?? []).map((i) => list[i]),
+	],
 ];
 
 test("acronym detection", () => {
@@ -29,7 +41,8 @@ test("acronym detection", () => {
 		const ranks = acronymCases.map(({ query, list, expected }) =>
 			search(list, query).indexOf(expected),
 		);
-		const count = (ok: (rank: number) => boolean) => String(ranks.filter(ok).length).padStart(5);
+		const count = (ok: (rank: number) => boolean) =>
+			String(ranks.filter(ok).length).padStart(5);
 		console.log(
 			`  ${name.padEnd(12)} ${count((r) => r >= 0)}  ${count((r) => r === 0)}  ${count((r) => r >= 0 && r < 3)}`,
 		);

@@ -127,7 +127,10 @@ export function Reference() {
 				</select>
 			</label>
 			<div className="reference-layout">
-				<nav className="hidden w-56 shrink-0 lg:block" aria-label="Table of contents">
+				<nav
+					className="hidden w-56 shrink-0 lg:block"
+					aria-label="Table of contents"
+				>
 					<div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-8">
 						<p className="mb-3 text-xs font-semibold uppercase tracking-wide text-(--site-muted)">
 							On this page

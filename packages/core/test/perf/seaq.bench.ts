@@ -87,7 +87,11 @@ describe("seaq - includeMatches overhead", () => {
 
 	test("10K contacts - with includeMatches", async ({ bench }) => {
 		await bench("10K contacts - with includeMatches", () => {
-			scan(ManyContacts, "nath fe", { keys: contactKeys, fuzziness: 0, includeMatches: true });
+			scan(ManyContacts, "nath fe", {
+				keys: contactKeys,
+				fuzziness: 0,
+				includeMatches: true,
+			});
 		}).run();
 	});
 });
@@ -101,7 +105,10 @@ describe("seaq - multi-word queries", () => {
 
 	test('10K contacts - "natasha okeefe" (fuzzy 0.2)', async ({ bench }) => {
 		await bench('10K contacts - "natasha okeefe" (fuzzy 0.2)', () => {
-			scan(ManyContacts, "natasha okeefe", { keys: contactKeys, fuzziness: 0.2 });
+			scan(ManyContacts, "natasha okeefe", {
+				keys: contactKeys,
+				fuzziness: 0.2,
+			});
 		}).run();
 	});
 
@@ -111,7 +118,9 @@ describe("seaq - multi-word queries", () => {
 		}).run();
 	});
 
-	test('10K contacts - single word baseline "nath" (fuzzy 0.2)', async ({ bench }) => {
+	test('10K contacts - single word baseline "nath" (fuzzy 0.2)', async ({
+		bench,
+	}) => {
 		await bench('10K contacts - single word baseline "nath" (fuzzy 0.2)', () => {
 			scan(ManyContacts, "nath", { keys: contactKeys, fuzziness: 0.2 });
 		}).run();
@@ -119,7 +128,9 @@ describe("seaq - multi-word queries", () => {
 });
 
 describe("seaq - top 10 results (slice vs limit)", () => {
-	test("10,000-contacts - limit: Infinity, then slice(0,10)", async ({ bench }) => {
+	test("10,000-contacts - limit: Infinity, then slice(0,10)", async ({
+		bench,
+	}) => {
 		await bench("10,000-contacts - limit: Infinity, then slice(0,10)", () => {
 			scan(ManyContacts, "na", {
 				keys: contactKeys,
@@ -166,7 +177,9 @@ describe("seaq - default options, index reused (typeahead on a static list)", ()
 	seaq(Cities, "x", { keys: ["name", "state"] });
 	seaq(Cities, "x", { keys: ["name", "state"] });
 
-	test('10K contacts - "nath fe" (default fuzziness 0.2)', async ({ bench }) => {
+	test('10K contacts - "nath fe" (default fuzziness 0.2)', async ({
+		bench,
+	}) => {
 		await bench('10K contacts - "nath fe" (default fuzziness 0.2)', () => {
 			seaq(ManyContacts, "nath fe", { keys: contactKeys });
 		}).run();

@@ -34,8 +34,10 @@ function formatTime(ms: number): string {
 }
 
 function timingColor(ms: number): string {
-	if (ms < 5) return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
-	if (ms < 50) return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200";
+	if (ms < 5)
+		return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+	if (ms < 50)
+		return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200";
 	return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
 }
 
@@ -51,31 +53,45 @@ function q(s: string): string {
 	return `'${s.replace(/'/g, "\\'")}'`;
 }
 
-function seaqSnippet(query: string, keys: string[], config: SeaqConfig): string {
+function seaqSnippet(
+	query: string,
+	keys: string[],
+	config: SeaqConfig,
+): string {
 	const opts: string[] = [];
 	if (keys.length > 0) opts.push(`keys: [${keys.map(q).join(", ")}]`);
 	if (config.fuzziness !== 0.2) opts.push(`fuzziness: ${config.fuzziness}`);
-	if (config.limit != null && config.limit !== 10) opts.push(`limit: ${config.limit}`);
+	if (config.limit != null && config.limit !== 10)
+		opts.push(`limit: ${config.limit}`);
 	if (config.threshold !== 0.3) opts.push(`threshold: ${config.threshold}`);
 	if (config.cache !== "auto") opts.push(`cache: ${config.cache}`);
 	const optsStr = opts.length > 0 ? `, {\n  ${opts.join(",\n  ")}\n}` : "";
 	return `seaq(data, ${q(query)}${optsStr})`;
 }
 
-function seaqV1Snippet(query: string, keys: string[], config: SeaqV1Config): string {
+function seaqV1Snippet(
+	query: string,
+	keys: string[],
+	config: SeaqV1Config,
+): string {
 	const args: string[] = [`data`, q(query)];
 	if (keys.length > 0) args.push(`[${keys.map(q).join(", ")}]`);
 	if (config.fuzziness) args.push(String(config.fuzziness));
 	return `seaq(${args.join(", ")})`;
 }
 
-function fuseSnippet(query: string, keys: string[], config: FuseConfig): string {
+function fuseSnippet(
+	query: string,
+	keys: string[],
+	config: FuseConfig,
+): string {
 	const opts: string[] = [];
 	if (keys.length > 0) opts.push(`keys: [${keys.map(q).join(", ")}]`);
 	opts.push(`threshold: ${config.threshold}`);
 	if (config.distance !== 100) opts.push(`distance: ${config.distance}`);
 	if (config.ignoreLocation) opts.push(`ignoreLocation: true`);
-	if (config.minMatchCharLength > 1) opts.push(`minMatchCharLength: ${config.minMatchCharLength}`);
+	if (config.minMatchCharLength > 1)
+		opts.push(`minMatchCharLength: ${config.minMatchCharLength}`);
 	if (config.isCaseSensitive) opts.push(`isCaseSensitive: true`);
 	return [
 		`const fuse = new Fuse(data, {`,
@@ -85,7 +101,11 @@ function fuseSnippet(query: string, keys: string[], config: FuseConfig): string 
 	].join("\n");
 }
 
-function fuzzysortSnippet(query: string, keys: string[], config: FuzzysortConfig): string {
+function fuzzysortSnippet(
+	query: string,
+	keys: string[],
+	config: FuzzysortConfig,
+): string {
 	const opts: string[] = [];
 	if (config.threshold !== 0.5) opts.push(`threshold: ${config.threshold}`);
 	if (config.limit !== 10) opts.push(`limit: ${config.limit}`);
@@ -106,13 +126,19 @@ function miniSearchSnippet(
 	arrayKeyMap: ArrayKeyMap,
 	config: MiniSearchConfig,
 ): string {
-	const fields = keys.length > 0 ? keys.map((k) => q(k.replace(/\./g, "_"))).join(", ") : "'text'";
+	const fields =
+		keys.length > 0
+			? keys.map((k) => q(k.replace(/\./g, "_"))).join(", ")
+			: "'text'";
 	const searchOpts: string[] = [];
 	searchOpts.push(`prefix: ${config.prefix}`);
 	searchOpts.push(`fuzzy: ${config.fuzzy}`);
-	if (config.combineWith !== "OR") searchOpts.push(`combineWith: '${config.combineWith}'`);
+	if (config.combineWith !== "OR")
+		searchOpts.push(`combineWith: '${config.combineWith}'`);
 	if (config.fuzzyWeight !== 0.45 || config.prefixWeight !== 0.375) {
-		searchOpts.push(`weights: { fuzzy: ${config.fuzzyWeight}, prefix: ${config.prefixWeight} }`);
+		searchOpts.push(
+			`weights: { fuzzy: ${config.fuzzyWeight}, prefix: ${config.prefixWeight} }`,
+		);
 	}
 
 	const nestedKeys = keys.filter((k) => k.includes("."));
@@ -160,7 +186,8 @@ function uFuzzySnippet(query: string, config: UFuzzyConfig): string {
 		if (config.intraTrn) ctorOpts.push(`intraTrn: 1`);
 		if (config.intraDel) ctorOpts.push(`intraDel: 1`);
 	}
-	const ctorStr = ctorOpts.length > 0 ? `{\n  ${ctorOpts.join(",\n  ")}\n}` : "";
+	const ctorStr =
+		ctorOpts.length > 0 ? `{\n  ${ctorOpts.join(",\n  ")}\n}` : "";
 	return [
 		`const uf = new uFuzzy(${ctorStr})`,
 		`const [idxs, info, order] = uf.search(`,
@@ -175,7 +202,8 @@ function lunrSnippet(
 	arrayKeyMap: ArrayKeyMap,
 	config: LunrConfig,
 ): string {
-	const fields = keys.length > 0 ? keys.map((k) => k.replace(/\./g, "_")) : ["text"];
+	const fields =
+		keys.length > 0 ? keys.map((k) => k.replace(/\./g, "_")) : ["text"];
 	const fieldLines = fields
 		.map((f, i) => {
 			const origKey = keys[i];
@@ -189,9 +217,11 @@ function lunrSnippet(
 						`  })`,
 					].join("\n");
 				}
-				return [`  this.field('${f}', {`, `    extractor: (doc) => doc.${origKey}`, `  })`].join(
-					"\n",
-				);
+				return [
+					`  this.field('${f}', {`,
+					`    extractor: (doc) => doc.${origKey}`,
+					`  })`,
+				].join("\n");
 			}
 			return `  this.field('${f}')`;
 		})
@@ -240,7 +270,12 @@ function codeSnippet(
 		case "fuse":
 			return fuseSnippet(dq, keys, config as FuseConfig);
 		case "minisearch":
-			return miniSearchSnippet(dq, keys, arrayKeyMap, config as MiniSearchConfig);
+			return miniSearchSnippet(
+				dq,
+				keys,
+				arrayKeyMap,
+				config as MiniSearchConfig,
+			);
 		case "ufuzzy":
 			return uFuzzySnippet(dq, config as UFuzzyConfig);
 		case "lunr":
@@ -267,7 +302,11 @@ function Select({
 		<div>
 			<label className={labelClass}>
 				{label}:{" "}
-				<select className={selectClass} value={value} onChange={(e) => onChange(e.target.value)}>
+				<select
+					className={selectClass}
+					value={value}
+					onChange={(e) => onChange(e.target.value)}
+				>
 					{options.map((o) => (
 						<option key={o.value} value={o.value}>
 							{o.label}
@@ -358,7 +397,9 @@ function SeaqControls({
 					{ value: "100", label: "100" },
 					{ value: "off", label: "All" },
 				]}
-				onChange={(v) => onChange({ limit: v === "off" ? undefined : Number(v) })}
+				onChange={(v) =>
+					onChange({ limit: v === "off" ? undefined : Number(v) })
+				}
 			/>
 			<Select
 				label="Cache (index)"
@@ -369,7 +410,9 @@ function SeaqControls({
 					{ value: "true", label: "on" },
 					{ value: "false", label: "off" },
 				]}
-				onChange={(v) => onChange({ cache: v === "auto" ? "auto" : v === "true" })}
+				onChange={(v) =>
+					onChange({ cache: v === "auto" ? "auto" : v === "true" })
+				}
 			/>
 		</>
 	);
@@ -639,7 +682,9 @@ function LunrControls({
 				label="Wildcard"
 				hint="Wraps each term in *term* for partial matching."
 				checked={config.wildcard}
-				onChange={(v) => onChange({ wildcard: v, ...(v ? { editDistance: 0 } : {}) })}
+				onChange={(v) =>
+					onChange({ wildcard: v, ...(v ? { editDistance: 0 } : {}) })
+				}
 			/>
 			<Select
 				label="Edit distance"
@@ -651,7 +696,10 @@ function LunrControls({
 					{ value: "2", label: "2" },
 				]}
 				onChange={(v) =>
-					onChange({ editDistance: Number(v), ...(Number(v) > 0 ? { wildcard: false } : {}) })
+					onChange({
+						editDistance: Number(v),
+						...(Number(v) > 0 ? { wildcard: false } : {}),
+					})
 				}
 			/>
 			<Check
@@ -664,7 +712,11 @@ function LunrControls({
 	);
 }
 
-function ConfigControls({ engineKey, config, onConfigChange }: ResultsColumnProps) {
+function ConfigControls({
+	engineKey,
+	config,
+	onConfigChange,
+}: ResultsColumnProps) {
 	switch (engineKey) {
 		case "seaq":
 			return (
@@ -720,14 +772,25 @@ function ConfigControls({ engineKey, config, onConfigChange }: ResultsColumnProp
 
 // ── Main component ──
 
-const toggleBtnBase = "w-5 h-5 shrink-0 rounded text-xs font-bold leading-none transition-colors";
+const toggleBtnBase =
+	"w-5 h-5 shrink-0 rounded text-xs font-bold leading-none transition-colors";
 
 const toggleBtnDefault =
 	"bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600";
 
 export function ResultsColumn(props: ResultsColumnProps) {
-	const { name, query, keys, arrayKeyMap, engineKey, config, result, toggle, onToggle, active } =
-		props;
+	const {
+		name,
+		query,
+		keys,
+		arrayKeyMap,
+		engineKey,
+		config,
+		result,
+		toggle,
+		onToggle,
+		active,
+	} = props;
 	const snippet = codeSnippet(engineKey, query, keys, arrayKeyMap, config);
 
 	return (
@@ -747,7 +810,9 @@ export function ResultsColumn(props: ResultsColumnProps) {
 						aria-label={`Solo ${name}`}
 						aria-pressed={toggle.soloed}
 						className={`${toggleBtnBase} ${
-							toggle.soloed ? "bg-amber-400 text-amber-900 hover:bg-amber-500" : toggleBtnDefault
+							toggle.soloed
+								? "bg-amber-400 text-amber-900 hover:bg-amber-500"
+								: toggleBtnDefault
 						}`}
 						onClick={() => onToggle({ soloed: !toggle.soloed })}
 					>
@@ -759,7 +824,9 @@ export function ResultsColumn(props: ResultsColumnProps) {
 						aria-label={`Mute ${name}`}
 						aria-pressed={toggle.muted}
 						className={`${toggleBtnBase} ${
-							toggle.muted ? "bg-red-500 text-white hover:bg-red-600" : toggleBtnDefault
+							toggle.muted
+								? "bg-red-500 text-white hover:bg-red-600"
+								: toggleBtnDefault
 						}`}
 						onClick={() => onToggle({ muted: !toggle.muted })}
 					>
@@ -771,7 +838,9 @@ export function ResultsColumn(props: ResultsColumnProps) {
 						aria-label={`Reset ${name} options`}
 						className={`${toggleBtnBase} ${toggleBtnDefault}`}
 						onClick={() =>
-							props.onConfigChange(defaultConfigs[engineKey] as Partial<EngineConfigs[EngineKey]>)
+							props.onConfigChange(
+								defaultConfigs[engineKey] as Partial<EngineConfigs[EngineKey]>,
+							)
 						}
 					>
 						R
@@ -809,7 +878,9 @@ export function ResultsColumn(props: ResultsColumnProps) {
 			{/* Results */}
 			<div className="flex-1 px-4 py-3">
 				{!result ? (
-					<p className="text-sm text-(--site-muted)">Type a query to search...</p>
+					<p className="text-sm text-(--site-muted)">
+						Type a query to search...
+					</p>
 				) : result.results.length === 0 ? (
 					<p className="text-sm text-(--site-muted)">No results</p>
 				) : (

@@ -19,7 +19,9 @@
 /* Shared Billie co-op shell. The comparison playground keeps its own layout. */
 :root {
 	color-scheme: light;
-	font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-family:
+		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+		sans-serif;
 	--site-bg: #fafbfc;
 	--site-text: #20252d;
 	--site-muted: #596273;

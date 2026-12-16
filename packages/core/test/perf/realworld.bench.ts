@@ -28,14 +28,22 @@ const miniSearchIndex = new MiniSearch({
 	storeFields: ["givenName", "familyName"],
 });
 miniSearchIndex.addAll(
-	ManyContacts.map((c, i) => ({ id: i, givenName: c.givenName, familyName: c.familyName })),
+	ManyContacts.map((c, i) => ({
+		id: i,
+		givenName: c.givenName,
+		familyName: c.familyName,
+	})),
 );
 
 const lunrIndex = lunr(function () {
 	this.field("givenName");
 	this.field("familyName");
 	ManyContacts.forEach((contact, i) => {
-		this.add({ id: i, givenName: contact.givenName, familyName: contact.familyName });
+		this.add({
+			id: i,
+			givenName: contact.givenName,
+			familyName: contact.familyName,
+		});
 	});
 });
 
@@ -43,10 +51,14 @@ const lunrIndex = lunr(function () {
 // here, it runs with default options (limit: 10, threshold: 0.5). Note that a
 // snapshot narrows candidates when a query extends the previous one, so
 // repeating the same query benefits from that typing optimization.
-const fuzzysortSnapshot = fuzzysort.snapshot(ManyContacts, { keys: ["givenName", "familyName"] });
+const fuzzysortSnapshot = fuzzysort.snapshot(ManyContacts, {
+	keys: ["givenName", "familyName"],
+});
 
 const ufuzzyInstance = new uFuzzy();
-const ufuzzyHaystack = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
+const ufuzzyHaystack = ManyContacts.map(
+	(c) => `${c.givenName} ${c.familyName}`,
+);
 
 // Test queries of different types
 const queries = {
@@ -59,13 +71,18 @@ describe("10K contacts - search only (index pre-built)", () => {
 	describe('short query "na"', () => {
 		test("seaq", async ({ bench }) => {
 			await bench("seaq", () => {
-				seaq(ManyContacts, queries.short, { keys: ["givenName", "familyName"] });
+				seaq(ManyContacts, queries.short, {
+					keys: ["givenName", "familyName"],
+				});
 			}).run();
 		});
 
 		test("seaq (no index)", async ({ bench }) => {
 			await bench("seaq (no index)", () => {
-				seaq(ManyContacts, queries.short, { keys: ["givenName", "familyName"], cache: false });
+				seaq(ManyContacts, queries.short, {
+					keys: ["givenName", "familyName"],
+					cache: false,
+				});
 			}).run();
 		});
 
@@ -103,13 +120,18 @@ describe("10K contacts - search only (index pre-built)", () => {
 	describe('medium query "nath fe"', () => {
 		test("seaq", async ({ bench }) => {
 			await bench("seaq", () => {
-				seaq(ManyContacts, queries.medium, { keys: ["givenName", "familyName"] });
+				seaq(ManyContacts, queries.medium, {
+					keys: ["givenName", "familyName"],
+				});
 			}).run();
 		});
 
 		test("seaq (no index)", async ({ bench }) => {
 			await bench("seaq (no index)", () => {
-				seaq(ManyContacts, queries.medium, { keys: ["givenName", "familyName"], cache: false });
+				seaq(ManyContacts, queries.medium, {
+					keys: ["givenName", "familyName"],
+					cache: false,
+				});
 			}).run();
 		});
 
@@ -153,7 +175,10 @@ describe("10K contacts - search only (index pre-built)", () => {
 
 		test("seaq (no index)", async ({ bench }) => {
 			await bench("seaq (no index)", () => {
-				seaq(ManyContacts, queries.long, { keys: ["givenName", "familyName"], cache: false });
+				seaq(ManyContacts, queries.long, {
+					keys: ["givenName", "familyName"],
+					cache: false,
+				});
 			}).run();
 		});
 
@@ -204,7 +229,10 @@ describe("10K contacts - simulated typing (index pre-built)", () => {
 	test("seaq (no index)", async ({ bench }) => {
 		await bench("seaq (no index)", () => {
 			for (const query of keystrokes) {
-				seaq(ManyContacts, query, { keys: ["givenName", "familyName"], cache: false });
+				seaq(ManyContacts, query, {
+					keys: ["givenName", "familyName"],
+					cache: false,
+				});
 			}
 		}).run();
 	});
@@ -256,7 +284,10 @@ describe("10K contacts - cold start (build + search)", () => {
 		await bench("seaq", () => {
 			// cache: false — a truly cold scan (by default, repeating the same array
 			// would build and reuse an index)
-			seaq(ManyContacts, queries.medium, { keys: ["givenName", "familyName"], cache: false });
+			seaq(ManyContacts, queries.medium, {
+				keys: ["givenName", "familyName"],
+				cache: false,
+			});
 		}).run();
 	});
 
@@ -272,7 +303,9 @@ describe("10K contacts - cold start (build + search)", () => {
 
 	test("fuse.js", async ({ bench }) => {
 		await bench("fuse.js", () => {
-			const fuse = new Fuse(ManyContacts, { keys: ["givenName", "familyName"] });
+			const fuse = new Fuse(ManyContacts, {
+				keys: ["givenName", "familyName"],
+			});
 			fuse.search(queries.medium);
 		}).run();
 	});
@@ -282,7 +315,9 @@ describe("10K contacts - cold start (build + search)", () => {
 			// go() on raw objects prepares targets lazily and caches them; clear the
 			// cache so every iteration pays the prep cost
 			fuzzysort.cleanup();
-			fuzzysort.go(queries.medium, ManyContacts, { keys: ["givenName", "familyName"] });
+			fuzzysort.go(queries.medium, ManyContacts, {
+				keys: ["givenName", "familyName"],
+			});
 		}).run();
 	});
 
@@ -290,7 +325,11 @@ describe("10K contacts - cold start (build + search)", () => {
 		await bench("minisearch", () => {
 			const ms = new MiniSearch({ fields: ["givenName", "familyName"] });
 			ms.addAll(
-				ManyContacts.map((c, i) => ({ id: i, givenName: c.givenName, familyName: c.familyName })),
+				ManyContacts.map((c, i) => ({
+					id: i,
+					givenName: c.givenName,
+					familyName: c.familyName,
+				})),
 			);
 			ms.search(queries.medium);
 		}).run();
@@ -302,7 +341,11 @@ describe("10K contacts - cold start (build + search)", () => {
 				this.field("givenName");
 				this.field("familyName");
 				ManyContacts.forEach((contact, i) => {
-					this.add({ id: i, givenName: contact.givenName, familyName: contact.familyName });
+					this.add({
+						id: i,
+						givenName: contact.givenName,
+						familyName: contact.familyName,
+					});
 				});
 			});
 			idx.search(queries.medium);
@@ -312,7 +355,9 @@ describe("10K contacts - cold start (build + search)", () => {
 	test("ufuzzy", async ({ bench }) => {
 		await bench("ufuzzy", () => {
 			const uf = new uFuzzy();
-			const haystack = ManyContacts.map((c) => `${c.givenName} ${c.familyName}`);
+			const haystack = ManyContacts.map(
+				(c) => `${c.givenName} ${c.familyName}`,
+			);
 			uf.search(haystack, queries.medium);
 		}).run();
 	});

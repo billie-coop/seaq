@@ -5,7 +5,12 @@ import { Hero } from "./components/Hero";
 import { Reference } from "./components/Reference";
 import { ResultsColumn } from "./components/ResultsColumn";
 import { SearchInput } from "./components/SearchInput";
-import { type DatasetConfig, datasets, discoverStringPaths, type SelectableDataset } from "./data";
+import {
+	type DatasetConfig,
+	datasets,
+	discoverStringPaths,
+	type SelectableDataset,
+} from "./data";
 import {
 	clearFuseCache,
 	clearFuzzysortCache,
@@ -21,7 +26,14 @@ import {
 	searchUFuzzy,
 } from "./engines";
 
-export type EngineKey = "seaq" | "seaqv1" | "fuzzysort" | "fuse" | "minisearch" | "ufuzzy" | "lunr";
+export type EngineKey =
+	| "seaq"
+	| "seaqv1"
+	| "fuzzysort"
+	| "fuse"
+	| "minisearch"
+	| "ufuzzy"
+	| "lunr";
 
 /** Shown when "Your JSON" is selected but nothing has been loaded yet. */
 const emptyCustomDataset: DatasetConfig = {
@@ -81,7 +93,10 @@ export interface LunrConfig {
 }
 
 /** Maps dot-path keys that traverse arrays to their array/inner path segments. */
-export type ArrayKeyMap = Record<string, { arrayPath: string; innerPath: string }>;
+export type ArrayKeyMap = Record<
+	string,
+	{ arrayPath: string; innerPath: string }
+>;
 
 export interface EngineConfigs {
 	seaq: SeaqConfig;
@@ -196,10 +211,16 @@ function NavBar({ view }: { view: View }) {
 					<span>by Billie co-op</span>
 				</a>
 				<nav className="site-nav" aria-label="Main navigation">
-					<a href="#playground" aria-current={view === "playground" ? "page" : undefined}>
+					<a
+						href="#playground"
+						aria-current={view === "playground" ? "page" : undefined}
+					>
 						Overview
 					</a>
-					<a href="#reference" aria-current={view === "reference" ? "page" : undefined}>
+					<a
+						href="#reference"
+						aria-current={view === "reference" ? "page" : undefined}
+					>
 						Docs
 					</a>
 					<a href="https://github.com/billie-coop/seaq">GitHub ↗</a>
@@ -216,11 +237,15 @@ function Footer() {
 			<div className="site-container footer-inner">
 				<p>
 					Made at <a href="https://github.com/billie-coop">Billie co-op</a> ·{" "}
-					<a href="https://github.com/billie-coop/seaq/blob/main/LICENSE">MIT</a>
+					<a href="https://github.com/billie-coop/seaq/blob/main/LICENSE">
+						MIT
+					</a>
 				</p>
 				<nav aria-label="More from Billie co-op">
 					<a href="https://billie-coop.github.io/charlotte/">charlotte</a>
-					<a href="https://billie-coop.github.io/space-elevator/">space-elevator</a>
+					<a href="https://billie-coop.github.io/space-elevator/">
+						space-elevator
+					</a>
 					<a href="https://billie-coop.github.io/serenity-now/">serenity-now</a>
 					<a href="https://billie-coop.github.io/hereabouts/">hereabouts</a>
 					<a href="https://billie-coop.github.io/seaq/" aria-current="true">
@@ -243,7 +268,8 @@ export function App() {
 	const [customDs, setCustomDs] = useState<DatasetConfig | null>(null);
 	const [configs, setConfigs] = useState<EngineConfigs>(defaultConfigs);
 	const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-	const [toggles, setToggles] = useState<Record<EngineKey, EngineToggle>>(defaultToggles);
+	const [toggles, setToggles] =
+		useState<Record<EngineKey, EngineToggle>>(defaultToggles);
 
 	const anySoloed = engineOrder.some((k) => toggles[k].soloed);
 	const isActive = useCallback(
@@ -255,12 +281,21 @@ export function App() {
 		[toggles, anySoloed],
 	);
 
-	const setToggle = useCallback((engine: EngineKey, patch: Partial<EngineToggle>) => {
-		setToggles((prev) => ({ ...prev, [engine]: { ...prev[engine], ...patch } }));
-	}, []);
+	const setToggle = useCallback(
+		(engine: EngineKey, patch: Partial<EngineToggle>) => {
+			setToggles((prev) => ({
+				...prev,
+				[engine]: { ...prev[engine], ...patch },
+			}));
+		},
+		[],
+	);
 
 	const rawDs = useMemo(
-		() => (dataset === "custom" ? (customDs ?? emptyCustomDataset) : datasets[dataset]),
+		() =>
+			dataset === "custom"
+				? (customDs ?? emptyCustomDataset)
+				: datasets[dataset],
 		[dataset, customDs],
 	);
 	const allPaths = useMemo(
@@ -271,7 +306,10 @@ export function App() {
 		[rawDs],
 	);
 	const effectiveKeys = selectedKeys.length > 0 ? selectedKeys : rawDs.keys;
-	const ds = useMemo(() => ({ ...rawDs, keys: effectiveKeys }), [rawDs, effectiveKeys]);
+	const ds = useMemo(
+		() => ({ ...rawDs, keys: effectiveKeys }),
+		[rawDs, effectiveKeys],
+	);
 
 	// Detect which keys traverse arrays (e.g. emailAddresses.email)
 	const arrayKeyMap = useMemo<ArrayKeyMap>(() => {
@@ -311,7 +349,9 @@ export function App() {
 
 	useEffect(() => {
 		document.title =
-			view === "reference" ? "seaq docs — Billie co-op" : "seaq — zero-dependency fuzzy search";
+			view === "reference"
+				? "seaq docs — Billie co-op"
+				: "seaq — zero-dependency fuzzy search";
 		if (!window.location.hash.startsWith("#reference/")) window.scrollTo(0, 0);
 	}, [view]);
 
@@ -378,12 +418,15 @@ export function App() {
 				<div className={view === "playground" ? undefined : "hidden"}>
 					<Hero />
 
-					<section className="playground-container" aria-label="Live search playground">
+					<section
+						className="playground-container"
+						aria-label="Live search playground"
+					>
 						<h2 className="text-xl font-semibold tracking-tight">Playground</h2>
 						<p className="mt-1 mb-4 max-w-[90ch] text-sm text-pretty text-(--site-muted)">
-							Compare how you’d write the same query in each library. Switch datasets to see how
-							search time scales with array size. Timings are rough because all the libraries run
-							together on this page.
+							Compare how you’d write the same query in each library. Switch
+							datasets to see how search time scales with array size. Timings
+							are rough because all the libraries run together on this page.
 						</p>
 						<div className="mb-5 space-y-3">
 							<SearchInput value={query} onChange={setQuery} />
@@ -414,9 +457,14 @@ export function App() {
 												className="rounded border-gray-300 dark:border-gray-600"
 												checked={effectiveKeys.includes(k)}
 												onChange={(e) => {
-													const current = selectedKeys.length > 0 ? selectedKeys : [...rawDs.keys];
+													const current =
+														selectedKeys.length > 0
+															? selectedKeys
+															: [...rawDs.keys];
 													const next = e.target.checked
-														? [...current, k].filter((v, i, a) => a.indexOf(v) === i)
+														? [...current, k].filter(
+																(v, i, a) => a.indexOf(v) === i,
+															)
 														: current.filter((v) => v !== k);
 													setSelectedKeys(next);
 												}}
@@ -424,7 +472,9 @@ export function App() {
 											<span>
 												{k}
 												{rawDs.keys.includes(k) && (
-													<span className="ml-0.5 text-xs text-(--site-muted)">(default)</span>
+													<span className="ml-0.5 text-xs text-(--site-muted)">
+														(default)
+													</span>
 												)}
 											</span>
 										</label>
@@ -436,7 +486,9 @@ export function App() {
 									<summary className="cursor-pointer select-none px-4 py-2 text-xs text-gray-700 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white">
 										<span className="font-medium">Sample entry</span>
 										{ds.keys.length > 0 && (
-											<span className="ml-2 text-(--site-muted)">keys: [{ds.keys.join(", ")}]</span>
+											<span className="ml-2 text-(--site-muted)">
+												keys: [{ds.keys.join(", ")}]
+											</span>
 										)}
 									</summary>
 									<pre className="overflow-x-auto whitespace-pre border-t border-gray-200 px-4 py-3 text-xs leading-relaxed dark:border-gray-700">
