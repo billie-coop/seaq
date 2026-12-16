@@ -2,6 +2,17 @@
 	"schemaVersion": 1,
 	"product": "seaq",
 	"targets": {
+		"docs": {
+			"production": {
+				"version": "2.1.0",
+				"tag": "v2.1.0",
+				"commit": "5220bb7c59bfbda8ddff47425e1fe6d57884dfa2",
+				"deployedAt": "2026-12-16T22:27:15.603Z",
+				"by": "stephenlaughton",
+				"run": "https://github.com/billie-coop/seaq/actions/runs/49920528311",
+				"rollback": false
+			}
+		},
 		"npm": {
 			"production": {
 				"version": "2.1.0",
