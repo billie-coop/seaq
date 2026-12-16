@@ -19,3 +19,10 @@ export interface Book {
 	title: string;
 	author: { firstName: string; lastName: string };
 }
+
+/** A locale's CLDR names, in its own language and in English, and its tag. */
+export interface Locale {
+	tag: string;
+	native: string;
+	english: string;
+}

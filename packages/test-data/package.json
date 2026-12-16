@@ -10,7 +10,9 @@
 		"./contacts-1k.json": "./data/contacts-1k.json",
 		"./contacts-10k.json": "./data/contacts-10k.json",
 		"./cities.json": "./data/cities.json",
-		"./books.json": "./data/books.json"
+		"./books.json": "./data/books.json",
+		"./locales.json": "./data/locales.json",
+		"./phrases.json": "./data/phrases.json"
 	},
 	"scripts": {
 		"generate": "node scripts/generate-contacts.mjs"
