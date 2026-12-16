@@ -1,62 +1,62 @@
 {
-  "release": {
-    "command": ["npx", "--no-install", "charlotte-github", "release"],
-    "dryRun": "command"
-  },
-  "products": {
-    "seaq": {
-      "name": "seaq",
-      "description": "Zero-dependency fuzzy search: one function, no setup, no index to manage",
-      "tagPrefix": "v",
-      "paths": ["packages/core/**"],
-      "versionFiles": [
-        { "file": "packages/core/package.json", "format": "json" },
-        { "file": "package.json", "format": "json" }
-      ],
-      "changelog": "packages/core/CHANGELOG.md",
-      "deploy": {
-        "npm": {
-          "production": {
-            "adapter": "command",
-            "command": [
-              "npx",
-              "--no-install",
-              "charlotte-npm",
-              "publish",
-              "--package",
-              "packages/core",
-              "--build",
-              "bun run --filter @billie-coop/seaq build",
-              "--pack",
-              "bun",
-              "--imports",
-              "esm,cjs",
-              "--export",
-              "seaq",
-              "--provenance"
-            ],
-            "dryRun": "command",
-            "from": "ci",
-            "rollback": "refuse"
-          }
-        },
-        "docs": {
-          "production": {
-            "adapter": "command",
-            "command": [
-              "npx",
-              "--no-install",
-              "charlotte-github",
-              "run-workflow",
-              "docs.yml",
-              "--input",
-              "ref={tag}"
-            ],
-            "dryRun": "command",
-            "from": "anywhere"
-          }
-        }
-      }
-    }
-  }
+	"release": {
+		"command": ["npx", "--no-install", "charlotte-github", "release"],
+		"dryRun": "command"
+	},
+	"products": {
+		"seaq": {
+			"name": "seaq",
+			"description": "Zero-dependency fuzzy search: one function, no setup, no index to manage",
+			"tagPrefix": "v",
+			"paths": ["packages/core/**"],
+			"versionFiles": [
+				{ "file": "packages/core/package.json", "format": "json" },
+				{ "file": "package.json", "format": "json" }
+			],
+			"changelog": "packages/core/CHANGELOG.md",
+			"deploy": {
+				"npm": {
+					"production": {
+						"adapter": "command",
+						"command": [
+							"npx",
+							"--no-install",
+							"charlotte-npm",
+							"publish",
+							"--package",
+							"packages/core",
+							"--build",
+							"bun run --filter @billie-coop/seaq build",
+							"--pack",
+							"bun",
+							"--imports",
+							"esm,cjs",
+							"--export",
+							"seaq",
+							"--provenance"
+						],
+						"dryRun": "command",
+						"from": "ci",
+						"rollback": "refuse"
+					}
+				},
+				"docs": {
+					"production": {
+						"adapter": "command",
+						"command": [
+							"npx",
+							"--no-install",
+							"charlotte-github",
+							"run-workflow",
+							"docs.yml",
+							"--input",
+							"ref={tag}"
+						],
+						"dryRun": "command",
+						"from": "anywhere"
+					}
+				}
+			}
+		}
+	}
 }

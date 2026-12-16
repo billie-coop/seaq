@@ -1,27 +1,27 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(mkdir:*)",
-      "Bash(yarn benchmark)",
-      "Bash(npm view:*)",
-      "Bash(yarn vitest:*)",
-      "Bash(yarn workspace @billie-coop/seaq vitest run:*)",
-      "Bash(yarn workspace @billie-coop/seaq vitest bench:*)",
-      "Bash(git log:*)",
-      "Bash(yarn ts-check:*)",
-      "Bash(yarn test:*)",
-      "Bash(npx vite:*)",
-      "WebSearch",
-      "WebFetch(domain:www.fusejs.io)",
-      "Bash(ls:*)",
-      "Bash(grep:*)",
-      "mcp__ide__getDiagnostics",
-      "Bash(gh pr view:*)",
-      "Bash(gh pr edit:*)",
-      "Bash(yarn biome *)",
-      "Bash(yarn check *)"
-    ],
-    "deny": [],
-    "ask": []
-  }
+	"permissions": {
+		"allow": [
+			"Bash(mkdir:*)",
+			"Bash(yarn benchmark)",
+			"Bash(npm view:*)",
+			"Bash(yarn vitest:*)",
+			"Bash(yarn workspace @billie-coop/seaq vitest run:*)",
+			"Bash(yarn workspace @billie-coop/seaq vitest bench:*)",
+			"Bash(git log:*)",
+			"Bash(yarn ts-check:*)",
+			"Bash(yarn test:*)",
+			"Bash(npx vite:*)",
+			"WebSearch",
+			"WebFetch(domain:www.fusejs.io)",
+			"Bash(ls:*)",
+			"Bash(grep:*)",
+			"mcp__ide__getDiagnostics",
+			"Bash(gh pr view:*)",
+			"Bash(gh pr edit:*)",
+			"Bash(yarn biome *)",
+			"Bash(yarn check *)"
+		],
+		"deny": [],
+		"ask": []
+	}
 }

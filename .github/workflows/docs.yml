@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Release tag to build the docs from (v2.0.0)'
+        description: "Release tag to build the docs from (v2.0.0)"
         required: true
         type: string
 
