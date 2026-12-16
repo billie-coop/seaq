@@ -12,7 +12,9 @@ import {
 	type SeaqV1Config,
 	type UFuzzyConfig,
 } from "../App";
+import { useState } from "react";
 import type { SearchResult } from "../engines";
+import { libraries } from "../libraries";
 
 interface ResultsColumnProps {
 	engineKey: EngineKey;
@@ -792,6 +794,9 @@ export function ResultsColumn(props: ResultsColumnProps) {
 		active,
 	} = props;
 	const snippet = codeSnippet(engineKey, query, keys, arrayKeyMap, config);
+	const library = libraries[engineKey];
+	const [open, setOpen] = useState(false);
+	const optionsId = `${engineKey}-options`;
 
 	return (
 		<div
@@ -801,82 +806,101 @@ export function ResultsColumn(props: ResultsColumnProps) {
 					: "border-gray-200/50 bg-gray-50 opacity-40 dark:border-gray-700/50 dark:bg-gray-800/50"
 			}`}
 		>
-			{/* Header */}
-			<div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-				<div className="flex min-w-0 items-center gap-1.5">
-					<button
-						type="button"
-						title="Solo — only run soloed engines (solo several to compare them)"
-						aria-label={`Solo ${name}`}
-						aria-pressed={toggle.soloed}
-						className={`${toggleBtnBase} ${
-							toggle.soloed
-								? "bg-amber-400 text-amber-900 hover:bg-amber-500"
-								: toggleBtnDefault
-						}`}
-						onClick={() => onToggle({ soloed: !toggle.soloed })}
-					>
-						S
-					</button>
-					<button
-						type="button"
-						title="Mute — don't run this engine"
-						aria-label={`Mute ${name}`}
-						aria-pressed={toggle.muted}
-						className={`${toggleBtnBase} ${
-							toggle.muted
-								? "bg-red-500 text-white hover:bg-red-600"
-								: toggleBtnDefault
-						}`}
-						onClick={() => onToggle({ muted: !toggle.muted })}
-					>
-						M
-					</button>
-					<button
-						type="button"
-						title="Reset — restore this engine's default options"
-						aria-label={`Reset ${name} options`}
-						className={`${toggleBtnBase} ${toggleBtnDefault}`}
-						onClick={() =>
-							props.onConfigChange(
-								defaultConfigs[engineKey] as Partial<EngineConfigs[EngineKey]>,
-							)
-						}
-					>
-						R
-					</button>
-					<h3
-						className="ml-0.5 truncate text-sm font-semibold text-gray-900 dark:text-white"
-						title={name}
+			{/* Header: the library, its version and the search time */}
+			<div className="flex items-start justify-between gap-2 px-3 pt-3 pb-2">
+				<h3 className="min-w-0 text-sm font-semibold text-gray-900 dark:text-white">
+					<a
+						href={library.repo}
+						target="_blank"
+						rel="noreferrer"
+						className="hover:underline"
+						title={`${name} on GitHub`}
 					>
 						{name}
-					</h3>
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					{result && (
-						<span
-							className={`rounded-full px-2 py-0.5 text-xs font-medium ${timingColor(result.timeMs)}`}
-						>
-							{formatTime(result.timeMs)}
-						</span>
-					)}
-				</div>
+					</a>{" "}
+					<span className="text-xs font-normal whitespace-nowrap text-(--site-muted)">
+						{library.version}
+					</span>
+				</h3>
+				{result && (
+					<span
+						className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${timingColor(result.timeMs)}`}
+					>
+						{formatTime(result.timeMs)}
+					</span>
+				)}
 			</div>
 
-			{/* Code snippet */}
-			<div className="border-b border-gray-200 bg-gray-100 px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
-				<pre className="whitespace-pre-wrap text-xs wrap-anywhere">
-					<code>{snippet}</code>
-				</pre>
+			{/* Solo, mute, reset, and the code and options, collapsed */}
+			<div className="flex items-center gap-1.5 border-b border-gray-200 px-3 pb-2 dark:border-gray-700">
+				<button
+					type="button"
+					title="Solo — only run soloed engines (solo several to compare them)"
+					aria-label={`Solo ${name}`}
+					aria-pressed={toggle.soloed}
+					className={`${toggleBtnBase} ${
+						toggle.soloed
+							? "bg-amber-400 text-amber-900 hover:bg-amber-500"
+							: toggleBtnDefault
+					}`}
+					onClick={() => onToggle({ soloed: !toggle.soloed })}
+				>
+					S
+				</button>
+				<button
+					type="button"
+					title="Mute — don't run this engine"
+					aria-label={`Mute ${name}`}
+					aria-pressed={toggle.muted}
+					className={`${toggleBtnBase} ${
+						toggle.muted
+							? "bg-red-500 text-white hover:bg-red-600"
+							: toggleBtnDefault
+					}`}
+					onClick={() => onToggle({ muted: !toggle.muted })}
+				>
+					M
+				</button>
+				<button
+					type="button"
+					title="Reset — restore this engine's default options"
+					aria-label={`Reset ${name} options`}
+					className={`${toggleBtnBase} ${toggleBtnDefault}`}
+					onClick={() =>
+						props.onConfigChange(
+							defaultConfigs[engineKey] as Partial<EngineConfigs[EngineKey]>,
+						)
+					}
+				>
+					R
+				</button>
+				<button
+					type="button"
+					aria-expanded={open}
+					aria-controls={optionsId}
+					className="ml-auto text-xs text-(--site-muted) hover:text-gray-900 dark:hover:text-white"
+					onClick={() => setOpen(!open)}
+				>
+					{open ? "Hide options \u25B4" : "Options \u25BE"}
+				</button>
 			</div>
 
-			{/* Config controls */}
-			<div className="space-y-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-				<ConfigControls {...props} />
+			<div id={optionsId} hidden={!open}>
+				{/* Code snippet */}
+				<div className="border-b border-gray-200 bg-gray-100 px-3 py-3 dark:border-gray-700 dark:bg-gray-900">
+					<pre className="whitespace-pre-wrap text-xs wrap-anywhere">
+						<code>{snippet}</code>
+					</pre>
+				</div>
+
+				{/* Config controls */}
+				<div className="space-y-3 border-b border-gray-200 px-3 py-3 dark:border-gray-700">
+					<ConfigControls {...props} />
+				</div>
 			</div>
 
 			{/* Results */}
-			<div className="flex-1 px-4 py-3">
+			<div className="flex-1 px-3 py-3">
 				{!result ? (
 					<p className="text-sm text-(--site-muted)">
 						Type a query to search...

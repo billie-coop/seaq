@@ -501,7 +501,8 @@ export function App() {
 							)}
 						</div>
 
-						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+						{/* As many columns as fit at 12rem or wider: one row on a large screen */}
+						<div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3">
 							{engineOrder.map((engine) => (
 								<ResultsColumn
 									key={engine}
