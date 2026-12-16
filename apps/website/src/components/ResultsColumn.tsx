@@ -39,8 +39,8 @@ function timingColor(ms: number): string {
   return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
 }
 
-const labelClass = 'text-xs text-gray-500 dark:text-gray-400';
-const hintClass = 'block text-[10px] text-gray-400 dark:text-gray-500 mt-0.5';
+const labelClass = 'text-sm text-gray-800 dark:text-gray-200';
+const hintClass = 'block text-xs text-(--site-muted) mt-0.5';
 const selectClass =
   'rounded border border-gray-300 bg-white px-1.5 py-0.5 text-xs dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200';
 const checkClass = 'rounded border-gray-300 dark:border-gray-600';
@@ -720,8 +720,10 @@ function ConfigControls({ engineKey, config, onConfigChange }: ResultsColumnProp
 
 // ── Main component ──
 
-const toggleBtnBase =
-  'w-5 h-5 shrink-0 rounded text-[10px] font-bold leading-none transition-colors';
+const toggleBtnBase = 'w-5 h-5 shrink-0 rounded text-xs font-bold leading-none transition-colors';
+
+const toggleBtnDefault =
+  'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600';
 
 export function ResultsColumn(props: ResultsColumnProps) {
   const { name, query, keys, arrayKeyMap, engineKey, config, result, toggle, onToggle, active } =
@@ -745,9 +747,7 @@ export function ResultsColumn(props: ResultsColumnProps) {
             aria-label={`Solo ${name}`}
             aria-pressed={toggle.soloed}
             className={`${toggleBtnBase} ${
-              toggle.soloed
-                ? 'bg-amber-400 text-amber-900 hover:bg-amber-500'
-                : 'bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-400 dark:hover:bg-gray-500'
+              toggle.soloed ? 'bg-amber-400 text-amber-900 hover:bg-amber-500' : toggleBtnDefault
             }`}
             onClick={() => onToggle({ soloed: !toggle.soloed })}
           >
@@ -759,9 +759,7 @@ export function ResultsColumn(props: ResultsColumnProps) {
             aria-label={`Mute ${name}`}
             aria-pressed={toggle.muted}
             className={`${toggleBtnBase} ${
-              toggle.muted
-                ? 'bg-red-500 text-white hover:bg-red-600'
-                : 'bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-400 dark:hover:bg-gray-500'
+              toggle.muted ? 'bg-red-500 text-white hover:bg-red-600' : toggleBtnDefault
             }`}
             onClick={() => onToggle({ muted: !toggle.muted })}
           >
@@ -771,7 +769,7 @@ export function ResultsColumn(props: ResultsColumnProps) {
             type="button"
             title="Reset — restore this engine's default options"
             aria-label={`Reset ${name} options`}
-            className={`${toggleBtnBase} bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-600 dark:text-gray-400 dark:hover:bg-gray-500`}
+            className={`${toggleBtnBase} ${toggleBtnDefault}`}
             onClick={() =>
               props.onConfigChange(defaultConfigs[engineKey] as Partial<EngineConfigs[EngineKey]>)
             }
@@ -796,24 +794,24 @@ export function ResultsColumn(props: ResultsColumnProps) {
         </div>
       </div>
 
-      {/* Config controls */}
-      <div className="flex flex-wrap gap-x-4 gap-y-2 border-b border-gray-100 px-4 py-2 dark:border-gray-700/50">
-        <ConfigControls {...props} />
-      </div>
-
       {/* Code snippet */}
-      <div className="border-b border-gray-100 bg-gray-900 px-3 py-2 dark:border-gray-700/50">
-        <pre className="whitespace-pre-wrap break-all text-[9px] leading-snug text-gray-100">
+      <div className="border-b border-gray-200 bg-gray-100 px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
+        <pre className="whitespace-pre-wrap text-xs wrap-anywhere">
           <code>{snippet}</code>
         </pre>
+      </div>
+
+      {/* Config controls */}
+      <div className="space-y-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+        <ConfigControls {...props} />
       </div>
 
       {/* Results */}
       <div className="flex-1 px-4 py-3">
         {!result ? (
-          <p className="text-sm text-gray-400 dark:text-gray-500">Type a query to search...</p>
+          <p className="text-sm text-(--site-muted)">Type a query to search...</p>
         ) : result.results.length === 0 ? (
-          <p className="text-sm text-gray-400 dark:text-gray-500">No results</p>
+          <p className="text-sm text-(--site-muted)">No results</p>
         ) : (
           <>
             <ul className="space-y-0.5">
@@ -822,18 +820,18 @@ export function ResultsColumn(props: ResultsColumnProps) {
                 <li key={i}>
                   <details className="group">
                     <summary
-                      className="cursor-pointer whitespace-pre-wrap text-[11px] leading-snug text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100"
+                      className="cursor-pointer whitespace-pre-wrap text-xs wrap-anywhere text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100"
                       // biome-ignore lint/security/noDangerouslySetInnerHtml: html is pre-escaped by buildFieldsHtml/highlightTerms before <mark> insertion
                       dangerouslySetInnerHTML={{ __html: html }}
                     />
-                    <pre className="mt-1 mb-1 overflow-x-auto rounded bg-gray-900 px-2 py-1.5 text-[9px] leading-snug text-gray-100">
+                    <pre className="mt-1 mb-1 overflow-x-auto rounded bg-gray-100 px-2 py-1.5 text-xs dark:bg-gray-900">
                       <code>{JSON.stringify(result.items[i], null, 2)}</code>
                     </pre>
                   </details>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
+            <p className="mt-3 text-xs text-(--site-muted)">
               {result.resultCount} result{result.resultCount !== 1 ? 's' : ''}
             </p>
           </>
