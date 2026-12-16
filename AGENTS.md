@@ -17,8 +17,9 @@ Run Bun through mise (mise activated in your shell, or `mise x -- bun …`): a g
 
 ```bash
 bun install
-bun run verify      # check, typecheck, test, coverage and build: what CI runs
+bun run verify      # check, sync:check, typecheck, test, coverage and build: what CI runs
 bun run check       # vp check: Oxlint and Oxfmt (check:fix to fix)
+bun run sync        # serenity-now: workspace dependencies and tsconfig references follow the imports (sync:check to check)
 bun run typecheck   # tsc -b, TypeScript 7
 bun run test        # vp test (Vitest, on Node)
 bun run coverage    # core tests; fails below 100% coverage of packages/core/src
@@ -29,8 +30,10 @@ bun run charlotte status   # version, next release and pending change files
 ## Conventions
 
 - Lint and format run through `vp check` (Oxlint and Oxfmt), configured in `vite.config.ts`.
+- serenity-now (`serenity-now.config.jsonc`) owns each workspace's workspace dependencies, its tsconfig `paths` and `references`, and the root `tsconfig.json`'s project list. After changing imports between workspaces, or adding one, run `bun run sync` and commit what it changes rather than editing those by hand. Import another workspace by its package name, never by a relative path into it; a published package's exports are its public API, so don't add one only for a test or the site.
+- `@billie-coop/seaq`'s export names its source with the `@billie-coop/source` condition: tsc (through `customConditions`) and the site's Vite config load `packages/core/src`, so nothing in the repo needs core built first. npm users get `dist/`.
 - Tests import from `vite-plus/test`, not `vitest`.
-- `bunfig.toml` pins exact versions and only installs releases at least 14 days old, apart from Billie Co-op's own `@billie-coop/charlotte`.
+- `bunfig.toml` pins exact versions and only installs releases at least 14 days old, apart from Billie Co-op's own `@billie-coop/charlotte` and `@billie-coop/serenity-now`.
 - Keep 100% coverage of `packages/core/src`.
 - The repo is public: commits and PRs carry no internal names or links.
 - A PR that changes `packages/core` adds a change file: `bun run charlotte add seaq:patch --note "…"` (`minor`, `major`, or `none`). The note is what users read in the changelog.

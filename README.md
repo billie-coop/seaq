@@ -42,14 +42,15 @@ Prerequisites: [mise](https://mise.jdx.dev), which installs the Node and Bun ver
 ```bash
 mise install
 bun install
-bun run verify      # everything CI runs: check, typecheck, test, coverage, build
+bun run verify      # everything CI runs: check, sync:check, typecheck, test, coverage, build
+bun run sync        # workspace dependencies and tsconfig references follow the imports
 bun run build       # build all packages
 bun run test        # run all tests (vp test)
 bun run coverage    # core unit tests; fails below 100% coverage of packages/core/src
 bun run report      # comparison tables behind WHY-SEAQ.md (slow; not part of the tests)
 bun run typecheck   # type-check the whole repo (tsc -b)
 bun run check       # vp check: Oxlint and Oxfmt
-bun run dev         # build core in watch mode + run the docs site
+bun run dev         # the docs site, loading core from source
 ```
 
 Benchmarks live in `packages/core/test/perf`:

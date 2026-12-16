@@ -26,6 +26,7 @@
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
+			"@billie-coop/source": "./src/index.ts",
 			"import": {
 				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
@@ -34,7 +35,8 @@
 				"types": "./dist/index.d.cts",
 				"default": "./dist/index.cjs"
 			}
-		}
+		},
+		"./README.md": "./README.md"
 	},
 	"files": [
 		"dist",

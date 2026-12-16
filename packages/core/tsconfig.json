@@ -4,7 +4,21 @@
 	"compilerOptions": {
 		"outDir": "../../.tsc-out/packages/core",
 		"resolveJsonModule": true,
-		"noUncheckedIndexedAccess": false
+		"noUncheckedIndexedAccess": false,
+		"paths": {
+			"@seaq/test-data": ["../test-data/src/index.ts"],
+			"@seaq/test-data/*": ["../test-data/src/*"],
+			"@seaq/test-data/books.json": ["../test-data/data/books.json"],
+			"@seaq/test-data/cities.json": ["../test-data/data/cities.json"],
+			"@seaq/test-data/contacts-10k.json": [
+				"../test-data/data/contacts-10k.json"
+			],
+			"@seaq/test-data/contacts-1k.json": [
+				"../test-data/data/contacts-1k.json"
+			],
+			"@seaq/test-data/locales.json": ["../test-data/data/locales.json"],
+			"@seaq/test-data/phrases.json": ["../test-data/data/phrases.json"]
+		}
 	},
 	"references": [{ "path": "../test-data" }]
 }
