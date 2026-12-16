@@ -9,6 +9,7 @@ import { expect, test } from "vite-plus/test";
 import { seaq } from "../../src/index";
 import { cases } from "../usefulness/cases";
 import { judge, results, type Search } from "../usefulness/run";
+import { generated, HELD_OUT_SEED, TUNING_SEED } from "../usefulness/generated";
 import { hitRate, sweeps } from "../usefulness/sweep";
 
 const v1: Search = (data, query, keys, fuzziness) =>
@@ -60,3 +61,24 @@ test("sweeps, seaq 1.x and 2", () => {
 	console.log(lines.join("\n"));
 	expect(lines.length).toBeGreaterThan(2);
 });
+
+for (const [label, seed] of [
+	["tuning", TUNING_SEED],
+	["held out", HELD_OUT_SEED],
+] as const) {
+	test(`generated searches, seed ${seed} (${label}), seaq 1.x and 2`, () => {
+		const lines = [
+			`| seed ${seed} (${label}) | searches | 1.x first | 2 first | 1.x top 3 | 2 top 3 |`,
+			"|---|---|---|---|---|---|",
+		];
+		for (const sweep of generated(seed)) {
+			const old = hitRate(v1, sweep);
+			const now = hitRate(v2, sweep);
+			lines.push(
+				`| ${sweep.name} | ${sweep.probes.length} | ${pct(old.first)} | ${pct(now.first)} | ${pct(old.top3)} | ${pct(now.top3)} |`,
+			);
+		}
+		console.log(lines.join("\n"));
+		expect(lines.length).toBeGreaterThan(2);
+	});
+}

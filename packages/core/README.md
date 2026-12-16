@@ -52,7 +52,7 @@ seaq(people, 'stephin', { keys });        // a typo: "i" isn't in "Stephen"
 // => Stephen Laughton ranks first for each
 ```
 
-Shorthand, acronyms, adjacent swaps and word order work at every `fuzziness`; each swap costs about as much as a typo, and a reversed word order a little score. Typos -- characters that aren't in the item at all -- need `fuzziness` above 0. The default `0.2` allows them at a lower score; `fuzziness: 0` rejects them.
+Shorthand, acronyms, adjacent swaps and word order work at every `fuzziness`; each swap or a reversed word order costs a little score. Typos -- characters that aren't in the item at all -- need `fuzziness` above 0. The default `0.2` allows them at a lower score; `fuzziness: 0` rejects them.
 
 ### Nested objects (dot notation)
 

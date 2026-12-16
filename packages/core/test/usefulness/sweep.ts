@@ -30,11 +30,15 @@ export interface HitRate {
 	top3: number;
 }
 
-/** "Montréal" as typed on a keyboard without accents: "montreal". */
-const plain = (s: string) =>
+/**
+ * "Montréal" as typed on a keyboard without accents: "montreal". Only Latin
+ * letters lose theirs: "й" isn't "и" with an accent to a Russian speaker.
+ */
+export const plain = (s: string) =>
 	s
 		.normalize("NFD")
-		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/([a-z])[\u0300-\u036f]+/gi, "$1")
+		.normalize("NFC")
 		.toLowerCase();
 
 /** One probe per distinct key, wanting the items with that key. */

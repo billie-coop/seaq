@@ -121,7 +121,7 @@ const MAX_CHAR = Math.max(BASE + WORD_START, CONSECUTIVE) + CASE + WHOLE_WORD;
 // When the query and target start with the same character: the share of the
 // distance to a perfect score that's closed
 const FIRST_CHAR = 0.15;
-const SWAP_PENALTY = 0.8;
+const SWAP_PENALTY = 0.9;
 const WORD_ORDER_PENALTY = 0.9;
 
 /** One query word's placement in the target. */
@@ -129,16 +129,10 @@ interface Alignment {
 	rs: number;
 	misses: number;
 	swaps: number;
-	/** Positions of the first and last placed characters, or -1. */
+	/** Position of the first placed character, or -1. */
 	first: number;
-	last: number;
 	/** Classes of characters placed mid-word after skipping text, or swapped. */
 	skippedMask: number;
-	/**
-	 * The query character placed just before the first miss, when every one
-	 * after it missed too; otherwise -1.
-	 */
-	beforeMiss: number;
 	positions: number[];
 }
 
@@ -147,16 +141,13 @@ const newAlignment = (): Alignment => ({
 	misses: 0,
 	swaps: 0,
 	first: -1,
-	last: -1,
 	skippedMask: 0,
-	beforeMiss: -1,
 	positions: [],
 });
 // Reused across calls (scoring is synchronous and never re-entered)
 const earliest = newAlignment();
 const starts = newAlignment();
 const run = newAlignment();
-const retried = newAlignment();
 
 /**
  * Does `pos` start a word: does it follow a character that isn't a letter or
@@ -234,7 +225,6 @@ function caseBonus(
  *
  * `preferStarts` instead jumps to a later word-start occurrence when a run
  * can't continue, and only takes pairs where the previous match left off.
- * The query character at `skip` (an index in `lowerWord`) counts as missing.
  */
 function align(
 	a: Alignment,
@@ -245,7 +235,6 @@ function align(
 	lowerWord: string,
 	fuzzy: boolean,
 	collect: boolean,
-	skip = -1,
 ): boolean {
 	let rs = 0;
 	let misses = 0;
@@ -254,23 +243,15 @@ function align(
 	let skippedMask = 0;
 	let startAt = 0;
 	let prevFound = true;
-	// The last query character placed normally, and where its search began
-	let placed = -1;
-	let placedFrom = 0;
-	let beforeMiss = -1;
 	if (collect) a.positions.length = 0;
 
 	const wordLength = lowerWord.length;
 	for (let i = 0; i < wordLength;) {
 		const n = unitsAt(lowerWord, i);
 		const ch = n === 1 ? lowerWord.charAt(i) : lowerWord.slice(i, i + 2);
-		let pos = i === skip ? -1 : lower.indexOf(ch, startAt);
+		let pos = lower.indexOf(ch, startAt);
 		if (pos < 0) {
 			if (!fuzzy) return false;
-			// Worth a retry without `placed` only if this character comes after
-			// where its search began
-			if (misses === 0 && placed >= 0 && lower.indexOf(ch, placedFrom) >= 0)
-				beforeMiss = placed;
 			misses++;
 			prevFound = false;
 			i += n;
@@ -288,11 +269,11 @@ function align(
 				(m === 1 || lower.charCodeAt(pos - 2) === lowerWord.charCodeAt(j)) &&
 				(!preferStarts || pos === startAt + m)
 			) {
-				// A typo: the pair earns no run or word-start credit
 				const at = pos - m;
 				rs +=
-					2 * BASE +
+					charScore(lower, at, startAt, prevFound) +
 					caseBonus(raw, at, word, lowerWord, j) +
+					CONSECUTIVE +
 					caseBonus(raw, pos, word, lowerWord, i);
 				// The character may also start a word later on, unswapped ("smith"
 				// in "Msith Smith"): let the word-start alignment try
@@ -300,7 +281,6 @@ function align(
 				if (first < 0) first = at;
 				if (collect) for (let p = at; p < pos + n; p++) a.positions.push(p);
 				swaps++;
-				placed = -1;
 				startAt = pos + n;
 				prevFound = true;
 				i = j + m;
@@ -332,10 +312,8 @@ function align(
 			a.positions.push(pos);
 			if (n === 2) a.positions.push(pos + 1);
 		}
-		placedFrom = startAt;
 		startAt = pos + n;
 		prevFound = true;
-		placed = i;
 		i += n;
 	}
 
@@ -343,10 +321,7 @@ function align(
 	a.misses = misses;
 	a.swaps = swaps;
 	a.first = first;
-	a.last = startAt - 1;
 	a.skippedMask = skippedMask;
-	// Only when nothing was placed after it: the rest of the word was stranded
-	a.beforeMiss = misses > 1 && placed === beforeMiss ? beforeMiss : -1;
 	return true;
 }
 
@@ -389,7 +364,6 @@ function placeRun(
 	a.misses = 0;
 	a.swaps = 0;
 	a.first = at;
-	a.last = at + len - 1;
 	a.skippedMask = 0;
 }
 
@@ -473,26 +447,6 @@ export function scoreString(
 				return 0;
 			if (best === undefined || better(earliest, best)) best = earliest;
 
-			// Each character took its earliest occurrence, which can strand the
-			// rest: in "wodehouse" for "Woodhouse", "e" takes the last letter. Try
-			// counting the character before the first miss as missing instead.
-			if (
-				earliest.beforeMiss >= 0 &&
-				align(
-					retried,
-					false,
-					raw,
-					lower,
-					word,
-					lowerWord,
-					fuzzy,
-					collect,
-					earliest.beforeMiss,
-				) &&
-				better(retried, best)
-			)
-				best = retried;
-
 			// The word-start alignment can only differ where the earliest one
 			// placed a character mid-word after skipping text, or swapped a pair,
 			// and that character also starts a word somewhere. It's for ranking
@@ -509,11 +463,7 @@ export function scoreString(
 			}
 		}
 
-		// A word found only inside an earlier one ("or" in "Portland") matches,
-		// but scores nothing
-		if (!withinEarlier(w, best.first, best.last)) rs += best.rs;
-		spans[2 * w] = best.first;
-		spans[2 * w + 1] = best.last;
+		rs += best.rs;
 		misses += best.misses;
 		swaps += best.swaps;
 		if (best.first >= 0) {
@@ -534,7 +484,7 @@ export function scoreString(
 		fuzzies = 1 + misses * (1 - fuzziness);
 	}
 
-	// Words may still overlap in the target, so cap target coverage at 1
+	// Words may overlap in the target, so cap target coverage at 1
 	let coverage = rs / raw.length;
 	if (coverage > 1) coverage = 1;
 	// Capitals and whole words can lift a character above 1: cap that too
@@ -551,17 +501,6 @@ export function scoreString(
 
 	if (positions) sortUnique(positions);
 	return score;
-}
-
-// Each word's first and last positions, for withinEarlier
-const spans: number[] = [];
-
-/** Do positions `first` to `last` lie inside the span of a word before `w`? */
-function withinEarlier(w: number, first: number, last: number): boolean {
-	for (let v = 0; v < w; v++) {
-		if (first >= spans[2 * v]! && last <= spans[2 * v + 1]!) return true;
-	}
-	return false;
 }
 
 function sortUnique(list: number[]): void {
@@ -585,8 +524,7 @@ function sortUnique(list: number[]): void {
  * m)·k². Each word's found characters sit at distinct target positions, so
  * also rs ≤ MAX_CHAR·words·length·k², which bounds coverage. FIRST_CHAR,
  * the most the first-letter bonus adds, is added unconditionally; swap and
- * word-order penalties, capping, and words inside others only lower the
- * score.
+ * word-order penalties and capping only lower the score.
  */
 export interface Ceiling {
 	queryMask: number;
