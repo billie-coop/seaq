@@ -134,8 +134,9 @@ describe("scoreString", () => {
 	});
 
 	test("words matching the same characters cap target coverage at 1", () => {
-		// Each "aa" covers the whole target; uncapped, the score would be 1.28
-		expect(score("aa", "aa aa aa")).toBeCloseTo(0.86);
+		// Each "aa" covers the whole target; uncapped, the score would be over 1
+		expect(score("aa", "aa aa aa")).toBeLessThan(1);
+		expect(score("aba", "ab ba")).toBeLessThanOrEqual(1);
 	});
 
 	describe("consecutive bonus after fuzzy skip", () => {

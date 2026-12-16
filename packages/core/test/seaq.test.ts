@@ -81,16 +81,19 @@ describe("large collection", () => {
 			limit: Infinity,
 			threshold: 0,
 		});
-		// Nathan Evans ×3, Nathan Stevens and Nathan Chavez ("ev" swapped in
-		// "ve") first; then Anthony Evans/Stevens, where "nath" matches "anth"
-		// with one adjacent swap, and weaker swaps after skipped text
+		// Nathan Evans ×3 and Nathan Stevens first; then one swap each: Anthony
+		// Evans ("nath" in "anth") and Nathan Chavez ("ev" in "ve")
 		expect(searchResults).toHaveLength(13);
-		expect(searchResults.slice(0, 5).map((c) => c.givenName)).toEqual(
-			Array(5).fill("Nathan"),
-		);
-		expect(searchResults.slice(5, 9).map((c) => c.givenName)).toEqual(
-			Array(4).fill("Anthony"),
-		);
+		const names = searchResults.map((c) => `${c.givenName} ${c.familyName}`);
+		expect(names.slice(0, 4)).toEqual([
+			...Array(3).fill("Nathan Evans"),
+			"Nathan Stevens",
+		]);
+		expect(names.slice(4, 7).sort()).toEqual([
+			"Anthony Evans",
+			"Anthony Evans",
+			"Nathan Chavez",
+		]);
 	});
 
 	test("fuzzy search", () => {

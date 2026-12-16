@@ -1,25 +1,67 @@
 /**
  * Scores query words independently, allowing reordered words and adjacent
- * swaps. Compares earliest and word-start alignments, rewarding consecutive
- * matches, word starts, matching capitals, and shorter targets.
+ * swaps. A word found whole scores as one run, at its best occurrence;
+ * otherwise earliest and word-start alignments are compared. Rewards
+ * consecutive matches, word starts, whole words, matching capitals, and
+ * shorter targets.
  */
 
 /**
- * Lowercase `s` without changing its length. `toLowerCase()` only lengthens
- * 'İ' (to 'i' plus a combining dot); such characters keep the first code
- * unit of their lowercase form. Everything else comes from lowercasing the
- * whole string, so context-dependent forms (final sigma 'ς') are kept.
+ * Lowercase `s` and fold Latin accents ('é' to 'e', 'ø' to 'o') without
+ * changing its length, so positions in it are positions in `s`.
+ * `toLowerCase()` only lengthens 'İ' (to 'i' plus a combining dot); such
+ * characters keep the first code unit of their lowercase form. Everything
+ * else comes from lowercasing the whole string, so context-dependent forms
+ * (final sigma 'ς') are kept.
  */
 export function lowercase(s: string): string {
-	const lower = s.toLowerCase();
-	if (lower.length === s.length) return lower;
-	let out = "";
-	let at = 0;
-	for (const ch of s) {
-		out += lower.slice(at, at + ch.length);
-		at += ch.toLowerCase().length;
+	let lower = s.toLowerCase();
+	if (lower.length !== s.length) {
+		let out = "";
+		let at = 0;
+		for (const ch of s) {
+			out += lower.slice(at, at + ch.length);
+			at += ch.toLowerCase().length;
+		}
+		lower = out;
 	}
-	return out;
+	return ACCENTED.test(lower) ? foldAll(lower) : lower;
+}
+
+// Latin-1, Latin Extended-A and -B, and Latin Extended Additional (Vietnamese)
+const ACCENTED = /[\u00c0-\u024f\u1e00-\u1eff]/;
+// Letters with a stroke, which don't decompose
+const STROKED: Record<string, string> = { ø: "o", ł: "l", đ: "d", ħ: "h" };
+// Each code unit's folded form, worked out on first use (0: not yet)
+const folded = new Uint16Array(0x1f00);
+
+function foldAll(lower: string): string {
+	let out = "";
+	let from = 0;
+	for (let i = 0; i < lower.length; i++) {
+		const code = lower.charCodeAt(i);
+		if (code < 0xc0 || code >= 0x1f00) continue;
+		const base = fold(code);
+		if (base === code) continue;
+		out += lower.slice(from, i) + String.fromCharCode(base);
+		from = i + 1;
+	}
+	return out + lower.slice(from);
+}
+
+/** A letter's base letter, when it's an ASCII letter plus marks. */
+function fold(code: number): number {
+	let base = folded[code]!;
+	if (base === 0) {
+		const ch = String.fromCharCode(code);
+		const parts = ch.normalize("NFD");
+		base =
+			parts.length > 1 && parts.charCodeAt(0) < 128
+				? parts.charCodeAt(0)
+				: (STROKED[ch] ?? ch).charCodeAt(0);
+		folded[code] = base;
+	}
+	return base;
 }
 
 /**
@@ -62,17 +104,22 @@ export function planQuery(query: string): QueryPlan {
 	return { query, words, lowerWords, length, mask: charMask(joined) };
 }
 
-// Per-character scores. Word starts (BASE + WORD_START = 0.9) count about
-// like runs, so acronyms score well, but a bit more: a prefix ("san" →
-// Sandy) still edges out initials ("san" → Sulz am Neckar) once the shorter
-// target's coverage counts.
+// Per-character scores. Word starts (BASE + WORD_START = 0.7) count nearly
+// like runs, so acronyms score well, but a run counts more: a prefix ("jul"
+// → Julie) beats initials ("jul" → Judith Long). Typed capitals tip it back
+// ("LA" → Los Angeles over Las Vegas).
 const BASE = 0.1;
-const WORD_START = 0.8;
+const WORD_START = 0.6;
 const CONSECUTIVE = 0.8;
-const CASE = 0.1;
-const MAX_CHAR = Math.max(BASE + WORD_START, CONSECUTIVE) + CASE;
+const CASE = 0.15;
+// Added to each character of a query word that is a whole word of the target
+// ("york" in "East York", not in "Yorkdale")
+const WHOLE_WORD = 0.1;
+const MAX_CHAR = Math.max(BASE + WORD_START, CONSECUTIVE) + CASE + WHOLE_WORD;
 
 // Whole-target adjustments
+// When the query and target start with the same character: the share of the
+// distance to a perfect score that's closed
 const FIRST_CHAR = 0.15;
 const SWAP_PENALTY = 0.9;
 const WORD_ORDER_PENALTY = 0.9;
@@ -100,13 +147,39 @@ const newAlignment = (): Alignment => ({
 // Reused across calls (scoring is synchronous and never re-entered)
 const earliest = newAlignment();
 const starts = newAlignment();
+const run = newAlignment();
 
 /**
- * Does `pos` follow a space? (Position 0 is left to the caller.) The `pos > 0`
- * guard avoids `charCodeAt(-1)`, which measured slower in later calls on V8.
+ * Does `pos` start a word: does it follow a character that isn't a letter or
+ * digit, such as a space, '(' or '-'? (Position 0 is left to the caller.) The
+ * `pos > 0` guard avoids `charCodeAt(-1)`, which measured slower in later
+ * calls on V8.
  */
-const afterSpace = (lower: string, pos: number) =>
-	pos > 0 && lower.charCodeAt(pos - 1) === 32;
+const atWordStart = (lower: string, pos: number) =>
+	pos > 0 && isSeparator(lower.charCodeAt(pos - 1));
+
+/**
+ * ASCII other than a-z and 0-9 (the string is lowercased), and the
+ * punctuation and space blocks: general (dashes, quotes), CJK ('（', '、')
+ * and fullwidth forms.
+ */
+function isSeparator(code: number): boolean {
+	return code < 128 ? ASCII_SEPARATOR[code] === 1 : otherSeparator(code);
+}
+
+const ASCII_SEPARATOR = new Uint8Array(128).map((_, c) =>
+	(c >= 97 && c <= 122) || (c >= 48 && c <= 57) ? 0 : 1,
+);
+
+function otherSeparator(code: number): boolean {
+	return (
+		code === 0xa0 ||
+		(code >= 0x2000 && code <= 0x206f) ||
+		(code >= 0x3000 && code <= 0x303f) ||
+		(code >= 0xff00 && code <= 0xff0f) ||
+		(code >= 0xff1a && code <= 0xff20)
+	);
+}
 
 /** 2 at a surrogate pair (a character outside the BMP), otherwise 1. */
 const unitsAt = (s: string, i: number) =>
@@ -124,7 +197,7 @@ const charScore = (
 ) =>
 	pos === startAt && prevFound
 		? CONSECUTIVE
-		: BASE + (afterSpace(lower, pos) ? WORD_START : 0);
+		: BASE + (atWordStart(lower, pos) ? WORD_START : 0);
 
 // Only matching capitals typed in the query earn a case bonus.
 function caseBonus(
@@ -213,20 +286,20 @@ function align(
 				i = j + m;
 				continue;
 			}
-			if (!afterSpace(lower, pos)) {
+			if (!atWordStart(lower, pos)) {
 				if (preferStarts) {
 					for (
 						let k = lower.indexOf(ch, pos + 1);
 						k >= 0;
 						k = lower.indexOf(ch, k + 1)
 					) {
-						if (afterSpace(lower, k)) {
+						if (atWordStart(lower, k)) {
 							pos = k;
 							break;
 						}
 					}
 				}
-				if (!afterSpace(lower, pos))
+				if (!atWordStart(lower, pos))
 					skippedMask |= charBit(lowerWord.charCodeAt(i));
 			}
 		}
@@ -252,6 +325,55 @@ function align(
 	return true;
 }
 
+/**
+ * Place the query word as one run, at `at` or a later occurrence: the first
+ * that is a whole word, else the first at a word start, else `at`.
+ */
+function placeRun(
+	a: Alignment,
+	raw: string,
+	lower: string,
+	word: string,
+	lowerWord: string,
+	at: number,
+	collect: boolean,
+): void {
+	const len = lowerWord.length;
+	let rank = runRank(lower, at, len);
+	for (let k = at; rank < 2;) {
+		k = lower.indexOf(lowerWord, k + 1);
+		if (k < 0) break;
+		const r = runRank(lower, k, len);
+		if (r > rank) {
+			at = k;
+			rank = r;
+		}
+	}
+
+	let rs = charScore(lower, at, 0, true);
+	if (collect) a.positions.length = 0;
+	for (let i = 0; i < len;) {
+		const n = unitsAt(lowerWord, i);
+		if (i > 0) rs += CONSECUTIVE;
+		rs += caseBonus(raw, at + i, word, lowerWord, i);
+		if (rank === 2) rs += WHOLE_WORD;
+		if (collect) for (let p = at + i; p < at + i + n; p++) a.positions.push(p);
+		i += n;
+	}
+	a.rs = rs;
+	a.misses = 0;
+	a.swaps = 0;
+	a.first = at;
+	a.skippedMask = 0;
+}
+
+/** 2 for a whole word at `pos`, 1 for a word start, otherwise 0. */
+function runRank(lower: string, pos: number, len: number): number {
+	if (pos > 0 && !atWordStart(lower, pos)) return 0;
+	const end = pos + len;
+	return end === lower.length || isSeparator(lower.charCodeAt(end)) ? 2 : 1;
+}
+
 /** Fewer misses wins, then the higher swap-penalized character score. */
 function better(a: Alignment, b: Alignment): boolean {
 	return (
@@ -263,12 +385,15 @@ function better(a: Alignment, b: Alignment): boolean {
 
 /**
  * Character classes that start a word in `lower`: position 0 or after a
- * space. Lets the word-start alignment be skipped when it can't differ.
+ * separator. Lets the word-start alignment be skipped when it can't differ.
  */
 export function wordStartMask(lower: string): number {
 	let mask = 0;
+	let start = true;
 	for (let i = 0; i < lower.length; i++) {
-		if (i === 0 || afterSpace(lower, i)) mask |= charBit(lower.charCodeAt(i));
+		const code = lower.charCodeAt(i);
+		if (start) mask |= charBit(code);
+		start = isSeparator(code);
 	}
 	return mask;
 }
@@ -304,24 +429,37 @@ export function scoreString(
 	for (let w = 0; w < lowerWords.length; w++) {
 		const lowerWord = lowerWords[w]!;
 		const word = words[w]!;
-		// The earliest-occurrence alignment places every character whenever
-		// any alignment can: if it fails, the word doesn't match
-		if (!align(earliest, false, raw, lower, word, lowerWord, fuzzy, collect))
-			return 0;
-		let best = earliest;
+		// A word found whole scores as one run. At a word start, no other
+		// placement beats it; mid-word, initials still might.
+		const at = lower.indexOf(lowerWord);
+		let best: Alignment | undefined;
+		if (at >= 0) {
+			placeRun(run, raw, lower, word, lowerWord, at, collect);
+			best = run;
+		}
+		if (
+			best === undefined ||
+			(best.first > 0 && !atWordStart(lower, best.first))
+		) {
+			// The earliest-occurrence alignment places every character whenever
+			// any alignment can: if it fails, the word doesn't match
+			if (!align(earliest, false, raw, lower, word, lowerWord, fuzzy, collect))
+				return 0;
+			if (best === undefined || better(earliest, best)) best = earliest;
 
-		// The word-start alignment can only differ where the earliest one placed
-		// a character mid-word after skipping text, or swapped a pair, and that
-		// character also starts a word somewhere. It's for ranking good matches,
-		// so words with misses (most fuzzy rows) skip it.
-		if (best.misses === 0 && best.skippedMask !== 0) {
-			if (wordStarts === -1) wordStarts = wordStartMask(lower);
-			if (
-				(best.skippedMask & wordStarts) !== 0 &&
-				align(starts, true, raw, lower, word, lowerWord, fuzzy, collect) &&
-				better(starts, best)
-			) {
-				best = starts;
+			// The word-start alignment can only differ where the earliest one
+			// placed a character mid-word after skipping text, or swapped a pair,
+			// and that character also starts a word somewhere. It's for ranking
+			// good matches, so words with misses (most fuzzy rows) skip it.
+			if (earliest.misses === 0 && earliest.skippedMask !== 0) {
+				if (wordStarts === -1) wordStarts = wordStartMask(lower);
+				if (
+					(earliest.skippedMask & wordStarts) !== 0 &&
+					align(starts, true, raw, lower, word, lowerWord, fuzzy, collect) &&
+					better(starts, best)
+				) {
+					best = starts;
+				}
 			}
 		}
 
@@ -349,10 +487,15 @@ export function scoreString(
 	// Words may overlap in the target, so cap target coverage at 1
 	let coverage = rs / raw.length;
 	if (coverage > 1) coverage = 1;
-	let score = (0.3 * coverage + 0.7 * (rs / plan.length)) / fuzzies;
+	// Capitals and whole words can lift a character above 1: cap that too
+	let satisfied = rs / plan.length;
+	if (satisfied > 1) satisfied = 1;
+	let score = (0.3 * coverage + 0.7 * satisfied) / fuzzies;
 
-	if (lowerWords[0]!.codePointAt(0) === lower.codePointAt(0) && score < 0.85)
-		score += FIRST_CHAR;
+	// Closes part of the gap to 1, so it never lifts one score past another
+	// that was already higher by more than the bonus
+	if (lowerWords[0]!.codePointAt(0) === lower.codePointAt(0))
+		score += FIRST_CHAR * (1 - score);
 	if (swaps > 0) score *= SWAP_PENALTY ** swaps;
 	if (outOfOrder) score *= WORD_ORDER_PENALTY;
 
@@ -379,8 +522,9 @@ function sortUnique(list: number[]): void {
  * out of `len` characters (kept k = 1 - m/len): each found character adds
  * at most MAX_CHAR and at most len - m are found, so rs ≤ MAX_CHAR·(len -
  * m)·k². Each word's found characters sit at distinct target positions, so
- * also rs ≤ MAX_CHAR·words·length·k², which bounds coverage. FIRST_CHAR is
- * added unconditionally; swap and word-order penalties only lower the score.
+ * also rs ≤ MAX_CHAR·words·length·k², which bounds coverage. FIRST_CHAR,
+ * the most the first-letter bonus adds, is added unconditionally; swap and
+ * word-order penalties and capping only lower the score.
  */
 export interface Ceiling {
 	queryMask: number;

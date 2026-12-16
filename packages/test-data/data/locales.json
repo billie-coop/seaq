@@ -1,0 +1,1177 @@
+[
+	{
+		"tag": "ca-AD",
+		"native": "Català (Andorra)",
+		"english": "Catalan (Andorra)"
+	},
+	{
+		"tag": "ca-ES",
+		"native": "Català (Espanya)",
+		"english": "Catalan (Spain)"
+	},
+	{
+		"tag": "cs-CZ",
+		"native": "Čeština (Česko)",
+		"english": "Czech (Czechia)"
+	},
+	{
+		"tag": "da-DK",
+		"native": "Dansk (Danmark)",
+		"english": "Danish (Denmark)"
+	},
+	{
+		"tag": "de-AT",
+		"native": "Deutsch (Österreich)",
+		"english": "German (Austria)"
+	},
+	{
+		"tag": "de-BE",
+		"native": "Deutsch (Belgien)",
+		"english": "German (Belgium)"
+	},
+	{
+		"tag": "de-CH",
+		"native": "Deutsch (Schweiz)",
+		"english": "German (Switzerland)"
+	},
+	{
+		"tag": "de-DE",
+		"native": "Deutsch (Deutschland)",
+		"english": "German (Germany)"
+	},
+	{
+		"tag": "de-LI",
+		"native": "Deutsch (Liechtenstein)",
+		"english": "German (Liechtenstein)"
+	},
+	{
+		"tag": "de-LU",
+		"native": "Deutsch (Luxemburg)",
+		"english": "German (Luxembourg)"
+	},
+	{
+		"tag": "el-CY",
+		"native": "Ελληνικά (Κύπρος)",
+		"english": "Greek (Cyprus)"
+	},
+	{
+		"tag": "el-GR",
+		"native": "Ελληνικά (Ελλάδα)",
+		"english": "Greek (Greece)"
+	},
+	{
+		"tag": "en-AE",
+		"native": "English (United Arab Emirates)",
+		"english": "English (United Arab Emirates)"
+	},
+	{
+		"tag": "en-AG",
+		"native": "English (Antigua & Barbuda)",
+		"english": "English (Antigua & Barbuda)"
+	},
+	{
+		"tag": "en-AI",
+		"native": "English (Anguilla)",
+		"english": "English (Anguilla)"
+	},
+	{
+		"tag": "en-AS",
+		"native": "English (American Samoa)",
+		"english": "English (American Samoa)"
+	},
+	{
+		"tag": "en-AT",
+		"native": "English (Austria)",
+		"english": "English (Austria)"
+	},
+	{
+		"tag": "en-AU",
+		"native": "English (Australia)",
+		"english": "English (Australia)"
+	},
+	{
+		"tag": "en-BB",
+		"native": "English (Barbados)",
+		"english": "English (Barbados)"
+	},
+	{
+		"tag": "en-BE",
+		"native": "English (Belgium)",
+		"english": "English (Belgium)"
+	},
+	{
+		"tag": "en-BM",
+		"native": "English (Bermuda)",
+		"english": "English (Bermuda)"
+	},
+	{
+		"tag": "en-BS",
+		"native": "English (Bahamas)",
+		"english": "English (Bahamas)"
+	},
+	{
+		"tag": "en-BW",
+		"native": "English (Botswana)",
+		"english": "English (Botswana)"
+	},
+	{
+		"tag": "en-BZ",
+		"native": "English (Belize)",
+		"english": "English (Belize)"
+	},
+	{
+		"tag": "en-CA",
+		"native": "English (Canada)",
+		"english": "English (Canada)"
+	},
+	{
+		"tag": "en-CC",
+		"native": "English (Cocos (Keeling) Islands)",
+		"english": "English (Cocos (Keeling) Islands)"
+	},
+	{
+		"tag": "en-CK",
+		"native": "English (Cook Islands)",
+		"english": "English (Cook Islands)"
+	},
+	{
+		"tag": "en-CM",
+		"native": "English (Cameroon)",
+		"english": "English (Cameroon)"
+	},
+	{
+		"tag": "en-CX",
+		"native": "English (Christmas Island)",
+		"english": "English (Christmas Island)"
+	},
+	{
+		"tag": "en-CY",
+		"native": "English (Cyprus)",
+		"english": "English (Cyprus)"
+	},
+	{
+		"tag": "en-DE",
+		"native": "English (Germany)",
+		"english": "English (Germany)"
+	},
+	{
+		"tag": "en-DG",
+		"native": "English (Diego Garcia)",
+		"english": "English (Diego Garcia)"
+	},
+	{
+		"tag": "en-DK",
+		"native": "English (Denmark)",
+		"english": "English (Denmark)"
+	},
+	{
+		"tag": "en-DM",
+		"native": "English (Dominica)",
+		"english": "English (Dominica)"
+	},
+	{
+		"tag": "en-EE",
+		"native": "English (Estonia)",
+		"english": "English (Estonia)"
+	},
+	{
+		"tag": "en-ER",
+		"native": "English (Eritrea)",
+		"english": "English (Eritrea)"
+	},
+	{
+		"tag": "en-FI",
+		"native": "English (Finland)",
+		"english": "English (Finland)"
+	},
+	{
+		"tag": "en-FJ",
+		"native": "English (Fiji)",
+		"english": "English (Fiji)"
+	},
+	{
+		"tag": "en-FK",
+		"native": "English (Falkland Islands)",
+		"english": "English (Falkland Islands)"
+	},
+	{
+		"tag": "en-FM",
+		"native": "English (Micronesia)",
+		"english": "English (Micronesia)"
+	},
+	{
+		"tag": "en-GB",
+		"native": "English (United Kingdom)",
+		"english": "English (United Kingdom)"
+	},
+	{
+		"tag": "en-GD",
+		"native": "English (Grenada)",
+		"english": "English (Grenada)"
+	},
+	{
+		"tag": "en-GG",
+		"native": "English (Guernsey)",
+		"english": "English (Guernsey)"
+	},
+	{
+		"tag": "en-GH",
+		"native": "English (Ghana)",
+		"english": "English (Ghana)"
+	},
+	{
+		"tag": "en-GI",
+		"native": "English (Gibraltar)",
+		"english": "English (Gibraltar)"
+	},
+	{
+		"tag": "en-GM",
+		"native": "English (Gambia)",
+		"english": "English (Gambia)"
+	},
+	{
+		"tag": "en-GS",
+		"native": "English (South Georgia & South Sandwich Islands)",
+		"english": "English (South Georgia & South Sandwich Islands)"
+	},
+	{
+		"tag": "en-GU",
+		"native": "English (Guam)",
+		"english": "English (Guam)"
+	},
+	{
+		"tag": "en-GY",
+		"native": "English (Guyana)",
+		"english": "English (Guyana)"
+	},
+	{
+		"tag": "en-HK",
+		"native": "English (Hong Kong SAR China)",
+		"english": "English (Hong Kong SAR China)"
+	},
+	{
+		"tag": "en-IE",
+		"native": "English (Ireland)",
+		"english": "English (Ireland)"
+	},
+	{
+		"tag": "en-IL",
+		"native": "English (Israel)",
+		"english": "English (Israel)"
+	},
+	{
+		"tag": "en-IM",
+		"native": "English (Isle of Man)",
+		"english": "English (Isle of Man)"
+	},
+	{
+		"tag": "en-IN",
+		"native": "English (India)",
+		"english": "English (India)"
+	},
+	{
+		"tag": "en-IO",
+		"native": "English (British Indian Ocean Territory)",
+		"english": "English (British Indian Ocean Territory)"
+	},
+	{
+		"tag": "en-JE",
+		"native": "English (Jersey)",
+		"english": "English (Jersey)"
+	},
+	{
+		"tag": "en-JM",
+		"native": "English (Jamaica)",
+		"english": "English (Jamaica)"
+	},
+	{
+		"tag": "en-KE",
+		"native": "English (Kenya)",
+		"english": "English (Kenya)"
+	},
+	{
+		"tag": "en-KI",
+		"native": "English (Kiribati)",
+		"english": "English (Kiribati)"
+	},
+	{
+		"tag": "en-KN",
+		"native": "English (St Kitts & Nevis)",
+		"english": "English (St. Kitts & Nevis)"
+	},
+	{
+		"tag": "en-KY",
+		"native": "English (Cayman Islands)",
+		"english": "English (Cayman Islands)"
+	},
+	{
+		"tag": "en-LC",
+		"native": "English (St Lucia)",
+		"english": "English (St. Lucia)"
+	},
+	{
+		"tag": "en-LR",
+		"native": "English (Liberia)",
+		"english": "English (Liberia)"
+	},
+	{
+		"tag": "en-LS",
+		"native": "English (Lesotho)",
+		"english": "English (Lesotho)"
+	},
+	{
+		"tag": "en-MG",
+		"native": "English (Madagascar)",
+		"english": "English (Madagascar)"
+	},
+	{
+		"tag": "en-MH",
+		"native": "English (Marshall Islands)",
+		"english": "English (Marshall Islands)"
+	},
+	{
+		"tag": "en-MP",
+		"native": "English (Northern Mariana Islands)",
+		"english": "English (Northern Mariana Islands)"
+	},
+	{
+		"tag": "en-MS",
+		"native": "English (Montserrat)",
+		"english": "English (Montserrat)"
+	},
+	{
+		"tag": "en-MT",
+		"native": "English (Malta)",
+		"english": "English (Malta)"
+	},
+	{
+		"tag": "en-MU",
+		"native": "English (Mauritius)",
+		"english": "English (Mauritius)"
+	},
+	{
+		"tag": "en-MV",
+		"native": "English (Maldives)",
+		"english": "English (Maldives)"
+	},
+	{
+		"tag": "en-MW",
+		"native": "English (Malawi)",
+		"english": "English (Malawi)"
+	},
+	{
+		"tag": "en-NA",
+		"native": "English (Namibia)",
+		"english": "English (Namibia)"
+	},
+	{
+		"tag": "en-NF",
+		"native": "English (Norfolk Island)",
+		"english": "English (Norfolk Island)"
+	},
+	{
+		"tag": "en-NG",
+		"native": "English (Nigeria)",
+		"english": "English (Nigeria)"
+	},
+	{
+		"tag": "en-NL",
+		"native": "English (Netherlands)",
+		"english": "English (Netherlands)"
+	},
+	{
+		"tag": "en-NR",
+		"native": "English (Nauru)",
+		"english": "English (Nauru)"
+	},
+	{
+		"tag": "en-NU",
+		"native": "English (Niue)",
+		"english": "English (Niue)"
+	},
+	{
+		"tag": "en-NZ",
+		"native": "English (New Zealand)",
+		"english": "English (New Zealand)"
+	},
+	{
+		"tag": "en-PG",
+		"native": "English (Papua New Guinea)",
+		"english": "English (Papua New Guinea)"
+	},
+	{
+		"tag": "en-PH",
+		"native": "English (Philippines)",
+		"english": "English (Philippines)"
+	},
+	{
+		"tag": "en-PK",
+		"native": "English (Pakistan)",
+		"english": "English (Pakistan)"
+	},
+	{
+		"tag": "en-PN",
+		"native": "English (Pitcairn Islands)",
+		"english": "English (Pitcairn Islands)"
+	},
+	{
+		"tag": "en-PR",
+		"native": "English (Puerto Rico)",
+		"english": "English (Puerto Rico)"
+	},
+	{
+		"tag": "en-PW",
+		"native": "English (Palau)",
+		"english": "English (Palau)"
+	},
+	{
+		"tag": "en-RW",
+		"native": "English (Rwanda)",
+		"english": "English (Rwanda)"
+	},
+	{
+		"tag": "en-SB",
+		"native": "English (Solomon Islands)",
+		"english": "English (Solomon Islands)"
+	},
+	{
+		"tag": "en-SC",
+		"native": "English (Seychelles)",
+		"english": "English (Seychelles)"
+	},
+	{
+		"tag": "en-SD",
+		"native": "English (Sudan)",
+		"english": "English (Sudan)"
+	},
+	{
+		"tag": "en-SE",
+		"native": "English (Sweden)",
+		"english": "English (Sweden)"
+	},
+	{
+		"tag": "en-SG",
+		"native": "English (Singapore)",
+		"english": "English (Singapore)"
+	},
+	{
+		"tag": "en-SH",
+		"native": "English (St Helena, Ascension & Tristan da Cunha)",
+		"english": "English (St. Helena, Ascension & Tristan da Cunha)"
+	},
+	{
+		"tag": "en-SI",
+		"native": "English (Slovenia)",
+		"english": "English (Slovenia)"
+	},
+	{
+		"tag": "en-SL",
+		"native": "English (Sierra Leone)",
+		"english": "English (Sierra Leone)"
+	},
+	{
+		"tag": "en-SS",
+		"native": "English (South Sudan)",
+		"english": "English (South Sudan)"
+	},
+	{
+		"tag": "en-SX",
+		"native": "English (Sint Maarten)",
+		"english": "English (Sint Maarten)"
+	},
+	{
+		"tag": "en-SZ",
+		"native": "English (Eswatini)",
+		"english": "English (Eswatini)"
+	},
+	{
+		"tag": "en-TC",
+		"native": "English (Turks & Caicos Islands)",
+		"english": "English (Turks & Caicos Islands)"
+	},
+	{
+		"tag": "en-TK",
+		"native": "English (Tokelau)",
+		"english": "English (Tokelau)"
+	},
+	{
+		"tag": "en-TO",
+		"native": "English (Tonga)",
+		"english": "English (Tonga)"
+	},
+	{
+		"tag": "en-TT",
+		"native": "English (Trinidad & Tobago)",
+		"english": "English (Trinidad & Tobago)"
+	},
+	{
+		"tag": "en-TV",
+		"native": "English (Tuvalu)",
+		"english": "English (Tuvalu)"
+	},
+	{
+		"tag": "en-TZ",
+		"native": "English (Tanzania)",
+		"english": "English (Tanzania)"
+	},
+	{
+		"tag": "en-UG",
+		"native": "English (Uganda)",
+		"english": "English (Uganda)"
+	},
+	{
+		"tag": "en-UM",
+		"native": "English (U.S. Outlying Islands)",
+		"english": "English (U.S. Outlying Islands)"
+	},
+	{
+		"tag": "en-US",
+		"native": "English (United States)",
+		"english": "English (United States)"
+	},
+	{
+		"tag": "en-VC",
+		"native": "English (St Vincent & the Grenadines)",
+		"english": "English (St. Vincent & Grenadines)"
+	},
+	{
+		"tag": "en-VG",
+		"native": "English (British Virgin Islands)",
+		"english": "English (British Virgin Islands)"
+	},
+	{
+		"tag": "en-VI",
+		"native": "English (U.S. Virgin Islands)",
+		"english": "English (U.S. Virgin Islands)"
+	},
+	{
+		"tag": "en-VU",
+		"native": "English (Vanuatu)",
+		"english": "English (Vanuatu)"
+	},
+	{
+		"tag": "en-WS",
+		"native": "English (Samoa)",
+		"english": "English (Samoa)"
+	},
+	{
+		"tag": "en-ZA",
+		"native": "English (South Africa)",
+		"english": "English (South Africa)"
+	},
+	{
+		"tag": "en-ZM",
+		"native": "English (Zambia)",
+		"english": "English (Zambia)"
+	},
+	{
+		"tag": "en-ZW",
+		"native": "English (Zimbabwe)",
+		"english": "English (Zimbabwe)"
+	},
+	{
+		"tag": "es-419",
+		"native": "Español (Latinoamérica)",
+		"english": "Spanish (Latin America)"
+	},
+	{
+		"tag": "es-AR",
+		"native": "Español (Argentina)",
+		"english": "Spanish (Argentina)"
+	},
+	{
+		"tag": "es-BO",
+		"native": "Español (Bolivia)",
+		"english": "Spanish (Bolivia)"
+	},
+	{
+		"tag": "es-BZ",
+		"native": "Español (Belice)",
+		"english": "Spanish (Belize)"
+	},
+	{
+		"tag": "es-CL",
+		"native": "Español (Chile)",
+		"english": "Spanish (Chile)"
+	},
+	{
+		"tag": "es-CO",
+		"native": "Español (Colombia)",
+		"english": "Spanish (Colombia)"
+	},
+	{
+		"tag": "es-CR",
+		"native": "Español (Costa Rica)",
+		"english": "Spanish (Costa Rica)"
+	},
+	{
+		"tag": "es-CU",
+		"native": "Español (Cuba)",
+		"english": "Spanish (Cuba)"
+	},
+	{
+		"tag": "es-DO",
+		"native": "Español (República Dominicana)",
+		"english": "Spanish (Dominican Republic)"
+	},
+	{
+		"tag": "es-EA",
+		"native": "Español (Ceuta y Melilla)",
+		"english": "Spanish (Ceuta & Melilla)"
+	},
+	{
+		"tag": "es-EC",
+		"native": "Español (Ecuador)",
+		"english": "Spanish (Ecuador)"
+	},
+	{
+		"tag": "es-ES",
+		"native": "Español (España)",
+		"english": "Spanish (Spain)"
+	},
+	{
+		"tag": "es-GQ",
+		"native": "Español (Guinea Ecuatorial)",
+		"english": "Spanish (Equatorial Guinea)"
+	},
+	{
+		"tag": "es-GT",
+		"native": "Español (Guatemala)",
+		"english": "Spanish (Guatemala)"
+	},
+	{
+		"tag": "es-HN",
+		"native": "Español (Honduras)",
+		"english": "Spanish (Honduras)"
+	},
+	{
+		"tag": "es-IC",
+		"native": "Español (Canarias)",
+		"english": "Spanish (Canary Islands)"
+	},
+	{
+		"tag": "es-MX",
+		"native": "Español (México)",
+		"english": "Spanish (Mexico)"
+	},
+	{
+		"tag": "es-NI",
+		"native": "Español (Nicaragua)",
+		"english": "Spanish (Nicaragua)"
+	},
+	{
+		"tag": "es-PA",
+		"native": "Español (Panamá)",
+		"english": "Spanish (Panama)"
+	},
+	{
+		"tag": "es-PE",
+		"native": "Español (Perú)",
+		"english": "Spanish (Peru)"
+	},
+	{
+		"tag": "es-PR",
+		"native": "Español (Puerto Rico)",
+		"english": "Spanish (Puerto Rico)"
+	},
+	{
+		"tag": "es-PY",
+		"native": "Español (Paraguay)",
+		"english": "Spanish (Paraguay)"
+	},
+	{
+		"tag": "es-SV",
+		"native": "Español (El Salvador)",
+		"english": "Spanish (El Salvador)"
+	},
+	{
+		"tag": "es-US",
+		"native": "Español (Estados Unidos)",
+		"english": "Spanish (United States)"
+	},
+	{
+		"tag": "es-UY",
+		"native": "Español (Uruguay)",
+		"english": "Spanish (Uruguay)"
+	},
+	{
+		"tag": "es-VE",
+		"native": "Español (Venezuela)",
+		"english": "Spanish (Venezuela)"
+	},
+	{
+		"tag": "fi-FI",
+		"native": "Suomi (Suomi)",
+		"english": "Finnish (Finland)"
+	},
+	{
+		"tag": "fr-BE",
+		"native": "Français (Belgique)",
+		"english": "French (Belgium)"
+	},
+	{
+		"tag": "fr-BF",
+		"native": "Français (Burkina Faso)",
+		"english": "French (Burkina Faso)"
+	},
+	{
+		"tag": "fr-BI",
+		"native": "Français (Burundi)",
+		"english": "French (Burundi)"
+	},
+	{
+		"tag": "fr-BJ",
+		"native": "Français (Bénin)",
+		"english": "French (Benin)"
+	},
+	{
+		"tag": "fr-BL",
+		"native": "Français (Saint-Barthélemy)",
+		"english": "French (St. Barthélemy)"
+	},
+	{
+		"tag": "fr-CA",
+		"native": "Français (Canada)",
+		"english": "French (Canada)"
+	},
+	{
+		"tag": "fr-CD",
+		"native": "Français (Congo-Kinshasa)",
+		"english": "French (Congo - Kinshasa)"
+	},
+	{
+		"tag": "fr-CF",
+		"native": "Français (République centrafricaine)",
+		"english": "French (Central African Republic)"
+	},
+	{
+		"tag": "fr-CG",
+		"native": "Français (Congo-Brazzaville)",
+		"english": "French (Congo - Brazzaville)"
+	},
+	{
+		"tag": "fr-CH",
+		"native": "Français (Suisse)",
+		"english": "French (Switzerland)"
+	},
+	{
+		"tag": "fr-CI",
+		"native": "Français (Côte d’Ivoire)",
+		"english": "French (Côte d’Ivoire)"
+	},
+	{
+		"tag": "fr-CM",
+		"native": "Français (Cameroun)",
+		"english": "French (Cameroon)"
+	},
+	{
+		"tag": "fr-DJ",
+		"native": "Français (Djibouti)",
+		"english": "French (Djibouti)"
+	},
+	{
+		"tag": "fr-DZ",
+		"native": "Français (Algérie)",
+		"english": "French (Algeria)"
+	},
+	{
+		"tag": "fr-FR",
+		"native": "Français (France)",
+		"english": "French (France)"
+	},
+	{
+		"tag": "fr-GA",
+		"native": "Français (Gabon)",
+		"english": "French (Gabon)"
+	},
+	{
+		"tag": "fr-GF",
+		"native": "Français (Guyane française)",
+		"english": "French (French Guiana)"
+	},
+	{
+		"tag": "fr-GN",
+		"native": "Français (Guinée)",
+		"english": "French (Guinea)"
+	},
+	{
+		"tag": "fr-GP",
+		"native": "Français (Guadeloupe)",
+		"english": "French (Guadeloupe)"
+	},
+	{
+		"tag": "fr-GQ",
+		"native": "Français (Guinée équatoriale)",
+		"english": "French (Equatorial Guinea)"
+	},
+	{
+		"tag": "fr-HT",
+		"native": "Français (Haïti)",
+		"english": "French (Haiti)"
+	},
+	{
+		"tag": "fr-KM",
+		"native": "Français (Comores)",
+		"english": "French (Comoros)"
+	},
+	{
+		"tag": "fr-LU",
+		"native": "Français (Luxembourg)",
+		"english": "French (Luxembourg)"
+	},
+	{
+		"tag": "fr-MA",
+		"native": "Français (Maroc)",
+		"english": "French (Morocco)"
+	},
+	{
+		"tag": "fr-MC",
+		"native": "Français (Monaco)",
+		"english": "French (Monaco)"
+	},
+	{
+		"tag": "fr-MF",
+		"native": "Français (Saint-Martin)",
+		"english": "French (St. Martin)"
+	},
+	{
+		"tag": "fr-MG",
+		"native": "Français (Madagascar)",
+		"english": "French (Madagascar)"
+	},
+	{
+		"tag": "fr-ML",
+		"native": "Français (Mali)",
+		"english": "French (Mali)"
+	},
+	{
+		"tag": "fr-MQ",
+		"native": "Français (Martinique)",
+		"english": "French (Martinique)"
+	},
+	{
+		"tag": "fr-MU",
+		"native": "Français (Maurice)",
+		"english": "French (Mauritius)"
+	},
+	{
+		"tag": "fr-NC",
+		"native": "Français (Nouvelle-Calédonie)",
+		"english": "French (New Caledonia)"
+	},
+	{
+		"tag": "fr-NE",
+		"native": "Français (Niger)",
+		"english": "French (Niger)"
+	},
+	{
+		"tag": "fr-PF",
+		"native": "Français (Polynésie française)",
+		"english": "French (French Polynesia)"
+	},
+	{
+		"tag": "fr-PM",
+		"native": "Français (Saint-Pierre-et-Miquelon)",
+		"english": "French (St. Pierre & Miquelon)"
+	},
+	{
+		"tag": "fr-RE",
+		"native": "Français (La Réunion)",
+		"english": "French (Réunion)"
+	},
+	{
+		"tag": "fr-RW",
+		"native": "Français (Rwanda)",
+		"english": "French (Rwanda)"
+	},
+	{
+		"tag": "fr-SC",
+		"native": "Français (Seychelles)",
+		"english": "French (Seychelles)"
+	},
+	{
+		"tag": "fr-SN",
+		"native": "Français (Sénégal)",
+		"english": "French (Senegal)"
+	},
+	{
+		"tag": "fr-TD",
+		"native": "Français (Tchad)",
+		"english": "French (Chad)"
+	},
+	{
+		"tag": "fr-TG",
+		"native": "Français (Togo)",
+		"english": "French (Togo)"
+	},
+	{
+		"tag": "fr-TN",
+		"native": "Français (Tunisie)",
+		"english": "French (Tunisia)"
+	},
+	{
+		"tag": "fr-VU",
+		"native": "Français (Vanuatu)",
+		"english": "French (Vanuatu)"
+	},
+	{
+		"tag": "fr-WF",
+		"native": "Français (Wallis-et-Futuna)",
+		"english": "French (Wallis & Futuna)"
+	},
+	{
+		"tag": "fr-YT",
+		"native": "Français (Mayotte)",
+		"english": "French (Mayotte)"
+	},
+	{
+		"tag": "hr-BA",
+		"native": "Hrvatski (Bosna i Hercegovina)",
+		"english": "Croatian (Bosnia & Herzegovina)"
+	},
+	{
+		"tag": "hr-HR",
+		"native": "Hrvatski (Hrvatska)",
+		"english": "Croatian (Croatia)"
+	},
+	{
+		"tag": "hu-HU",
+		"native": "Magyar (Magyarország)",
+		"english": "Hungarian (Hungary)"
+	},
+	{
+		"tag": "id-ID",
+		"native": "Bahasa Indonesia (Indonesia)",
+		"english": "Indonesian (Indonesia)"
+	},
+	{
+		"tag": "it-CH",
+		"native": "Italiano (Svizzera)",
+		"english": "Italian (Switzerland)"
+	},
+	{
+		"tag": "it-IT",
+		"native": "Italiano (Italia)",
+		"english": "Italian (Italy)"
+	},
+	{
+		"tag": "it-SM",
+		"native": "Italiano (San Marino)",
+		"english": "Italian (San Marino)"
+	},
+	{
+		"tag": "it-VA",
+		"native": "Italiano (Città del Vaticano)",
+		"english": "Italian (Vatican City)"
+	},
+	{
+		"tag": "ja-JP",
+		"native": "日本語（日本）",
+		"english": "Japanese (Japan)"
+	},
+	{
+		"tag": "ko-KP",
+		"native": "한국어 (조선민주주의인민공화국)",
+		"english": "Korean (North Korea)"
+	},
+	{
+		"tag": "ko-KR",
+		"native": "한국어 (대한민국)",
+		"english": "Korean (South Korea)"
+	},
+	{
+		"tag": "nb-NO",
+		"native": "Norsk bokmål (Norge)",
+		"english": "Norwegian Bokmål (Norway)"
+	},
+	{
+		"tag": "nb-SJ",
+		"native": "Norsk bokmål (Svalbard og Jan Mayen)",
+		"english": "Norwegian Bokmål (Svalbard & Jan Mayen)"
+	},
+	{
+		"tag": "nl-AW",
+		"native": "Nederlands (Aruba)",
+		"english": "Dutch (Aruba)"
+	},
+	{
+		"tag": "nl-BE",
+		"native": "Nederlands (België)",
+		"english": "Dutch (Belgium)"
+	},
+	{
+		"tag": "nl-BQ",
+		"native": "Nederlands (Caribisch Nederland)",
+		"english": "Dutch (Caribbean Netherlands)"
+	},
+	{
+		"tag": "nl-CW",
+		"native": "Nederlands (Curaçao)",
+		"english": "Dutch (Curaçao)"
+	},
+	{
+		"tag": "nl-NL",
+		"native": "Nederlands (Nederland)",
+		"english": "Dutch (Netherlands)"
+	},
+	{
+		"tag": "nl-SR",
+		"native": "Nederlands (Suriname)",
+		"english": "Dutch (Suriname)"
+	},
+	{
+		"tag": "nl-SX",
+		"native": "Nederlands (Sint-Maarten)",
+		"english": "Dutch (Sint Maarten)"
+	},
+	{
+		"tag": "pl-PL",
+		"native": "Polski (Polska)",
+		"english": "Polish (Poland)"
+	},
+	{
+		"tag": "pt-AO",
+		"native": "Português (Angola)",
+		"english": "Portuguese (Angola)"
+	},
+	{
+		"tag": "pt-BR",
+		"native": "Português (Brasil)",
+		"english": "Portuguese (Brazil)"
+	},
+	{
+		"tag": "pt-CV",
+		"native": "Português (Cabo Verde)",
+		"english": "Portuguese (Cape Verde)"
+	},
+	{
+		"tag": "pt-GW",
+		"native": "Português (Guiné-Bissau)",
+		"english": "Portuguese (Guinea-Bissau)"
+	},
+	{
+		"tag": "pt-MO",
+		"native": "Português (Macau, RAE da China)",
+		"english": "Portuguese (Macao SAR China)"
+	},
+	{
+		"tag": "pt-MZ",
+		"native": "Português (Moçambique)",
+		"english": "Portuguese (Mozambique)"
+	},
+	{
+		"tag": "pt-PT",
+		"native": "Português (Portugal)",
+		"english": "Portuguese (Portugal)"
+	},
+	{
+		"tag": "pt-ST",
+		"native": "Português (São Tomé e Príncipe)",
+		"english": "Portuguese (São Tomé & Príncipe)"
+	},
+	{
+		"tag": "pt-TL",
+		"native": "Português (Timor-Leste)",
+		"english": "Portuguese (Timor-Leste)"
+	},
+	{
+		"tag": "ro-MD",
+		"native": "Română (Republica Moldova)",
+		"english": "Romanian (Moldova)"
+	},
+	{
+		"tag": "ro-RO",
+		"native": "Română (România)",
+		"english": "Romanian (Romania)"
+	},
+	{
+		"tag": "ru-BY",
+		"native": "Русский (Беларусь)",
+		"english": "Russian (Belarus)"
+	},
+	{
+		"tag": "ru-KG",
+		"native": "Русский (Киргизия)",
+		"english": "Russian (Kyrgyzstan)"
+	},
+	{
+		"tag": "ru-KZ",
+		"native": "Русский (Казахстан)",
+		"english": "Russian (Kazakhstan)"
+	},
+	{
+		"tag": "ru-RU",
+		"native": "Русский (Россия)",
+		"english": "Russian (Russia)"
+	},
+	{
+		"tag": "ru-UA",
+		"native": "Русский (Украина)",
+		"english": "Russian (Ukraine)"
+	},
+	{
+		"tag": "sk-SK",
+		"native": "Slovenčina (Slovensko)",
+		"english": "Slovak (Slovakia)"
+	},
+	{
+		"tag": "sl-SI",
+		"native": "Slovenščina (Slovenija)",
+		"english": "Slovenian (Slovenia)"
+	},
+	{
+		"tag": "sv-AX",
+		"native": "Svenska (Åland)",
+		"english": "Swedish (Åland Islands)"
+	},
+	{
+		"tag": "sv-FI",
+		"native": "Svenska (Finland)",
+		"english": "Swedish (Finland)"
+	},
+	{
+		"tag": "sv-SE",
+		"native": "Svenska (Sverige)",
+		"english": "Swedish (Sweden)"
+	},
+	{
+		"tag": "tr-CY",
+		"native": "Türkçe (Kıbrıs)",
+		"english": "Turkish (Cyprus)"
+	},
+	{
+		"tag": "tr-TR",
+		"native": "Türkçe (Türkiye)",
+		"english": "Turkish (Türkiye)"
+	},
+	{
+		"tag": "uk-UA",
+		"native": "Українська (Україна)",
+		"english": "Ukrainian (Ukraine)"
+	},
+	{
+		"tag": "zh-Hans-CN",
+		"native": "简体中文（中国）",
+		"english": "Simplified Chinese (China)"
+	},
+	{
+		"tag": "zh-Hans-SG",
+		"native": "简体中文（新加坡）",
+		"english": "Simplified Chinese (Singapore)"
+	},
+	{
+		"tag": "zh-Hant-HK",
+		"native": "繁體中文（中國香港特別行政區）",
+		"english": "Traditional Chinese (Hong Kong SAR China)"
+	},
+	{
+		"tag": "zh-Hant-MO",
+		"native": "繁體中文（中國澳門特別行政區）",
+		"english": "Traditional Chinese (Macao SAR China)"
+	},
+	{
+		"tag": "zh-Hant-TW",
+		"native": "繁體中文（台灣）",
+		"english": "Traditional Chinese (Taiwan)"
+	}
+]
