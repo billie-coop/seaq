@@ -48,7 +48,7 @@ bun run test        # run all tests (vp test)
 bun run coverage    # core unit tests; fails below 100% coverage of packages/core/src
 bun run report      # comparison tables behind WHY-SEAQ.md (slow; not part of the tests)
 bun run typecheck   # type-check the whole repo (tsc -b)
-bun run check       # Biome lint and format check
+bun run check       # vp check: Oxlint and Oxfmt
 bun run dev         # build core in watch mode + run the docs site
 ```
 

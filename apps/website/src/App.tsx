@@ -300,7 +300,7 @@ export function App() {
 
   // Clear caches and key selection whenever the underlying data changes
   // (dataset switch or a new custom upload)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: rawDs.data identity is the intended trigger
+  // rawDs.data identity is the intended trigger
   useEffect(() => {
     clearFuseCache();
     clearFuzzysortCache();

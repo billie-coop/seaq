@@ -157,7 +157,7 @@ function align(
   if (collect) a.positions.length = 0;
 
   const wordLength = lowerWord.length;
-  for (let i = 0; i < wordLength; ) {
+  for (let i = 0; i < wordLength;) {
     const n = unitsAt(lowerWord, i);
     const ch = n === 1 ? lowerWord.charAt(i) : lowerWord.slice(i, i + 2);
     let pos = lower.indexOf(ch, startAt);

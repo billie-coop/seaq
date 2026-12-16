@@ -155,7 +155,7 @@ export function Reference() {
         <article
           ref={articleRef}
           className="reference-prose prose prose-slate dark:prose-invert min-w-0 max-w-[52rem] flex-1 prose-headings:scroll-mt-24 prose-pre:border prose-pre:border-(--site-border) prose-pre:bg-gray-100 prose-pre:text-(--site-text) prose-pre:shadow-sm dark:prose-pre:bg-gray-900 prose-code:before:content-none prose-code:after:content-none"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: rendering our own README from this repo, not user input
+          // rendering our own README from this repo, not user input
           dangerouslySetInnerHTML={{ __html: referenceHtml }}
         />
       </div>
