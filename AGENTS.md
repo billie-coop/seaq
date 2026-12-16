@@ -18,7 +18,7 @@ Run Bun through mise (mise activated in your shell, or `mise x -- bun …`): a g
 ```bash
 bun install
 bun run verify      # check, typecheck, test, coverage and build: what CI runs
-bun run check       # Biome lint and format check (check:fix to fix)
+bun run check       # vp check: Oxlint and Oxfmt (check:fix to fix)
 bun run typecheck   # tsc -b, TypeScript 7
 bun run test        # vp test (Vitest, on Node)
 bun run coverage    # core tests; fails below 100% coverage of packages/core/src
@@ -28,7 +28,7 @@ bun run charlotte status   # version, next release and pending change files
 
 ## Conventions
 
-- Lint and format stay on Biome until Oxfmt reaches 1.0.
+- Lint and format run through `vp check` (Oxlint and Oxfmt), configured in `vite.config.ts`.
 - Tests import from `vite-plus/test`, not `vitest`.
 - `bunfig.toml` pins exact versions and only installs releases at least 14 days old, apart from Billie Co-op's own `@billie-coop/charlotte`.
 - Keep 100% coverage of `packages/core/src`.

@@ -816,12 +816,12 @@ export function ResultsColumn(props: ResultsColumnProps) {
           <>
             <ul className="space-y-0.5">
               {result.highlighted.map((html, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: results re-render fully per query; index is stable within a render
+                // results re-render fully per query; index is stable within a render
                 <li key={i}>
                   <details className="group">
                     <summary
                       className="cursor-pointer whitespace-pre-wrap text-xs wrap-anywhere text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100"
-                      // biome-ignore lint/security/noDangerouslySetInnerHtml: html is pre-escaped by buildFieldsHtml/highlightTerms before <mark> insertion
+                      // html is pre-escaped by buildFieldsHtml/highlightTerms before <mark> insertion
                       dangerouslySetInnerHTML={{ __html: html }}
                     />
                     <pre className="mt-1 mb-1 overflow-x-auto rounded bg-gray-100 px-2 py-1.5 text-xs dark:bg-gray-900">

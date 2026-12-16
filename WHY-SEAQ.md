@@ -25,8 +25,8 @@ library answers in microseconds.
 
 ### Command palette: 20 menu items
 
-| Library    | Time  | vs best |
-|------------|------:|--------:|
+| Library    |  Time | vs best |
+| ---------- | ----: | ------: |
 | seaq       |  4 us |    1.0x |
 | fuzzysort  |  6 us |    1.3x |
 | uFuzzy     | 10 us |    2.2x |
@@ -35,13 +35,13 @@ library answers in microseconds.
 
 ### File picker: "btn" across 21 file paths
 
-| Library    | Time  | vs best | Found `Button.tsx`? |
-|------------|------:|--------:|:-------------------:|
-| seaq       |  3 us |    1.0x | Yes                 |
-| fuzzysort  |  4 us |    1.5x | No                  |
-| uFuzzy     |  5 us |    1.9x | No                  |
-| Fuse.js    | 16 us |    5.6x | No                  |
-| MiniSearch | 24 us |    8.3x | No                  |
+| Library    |  Time | vs best | Found `Button.tsx`? |
+| ---------- | ----: | ------: | :-----------------: |
+| seaq       |  3 us |    1.0x |         Yes         |
+| fuzzysort  |  4 us |    1.5x |         No          |
+| uFuzzy     |  5 us |    1.9x |         No          |
+| Fuse.js    | 16 us |    5.6x |         No          |
+| MiniSearch | 24 us |    8.3x |         No          |
 
 On lists this small every library answers in microseconds, and seaq is fastest
 on both. seaq is the only library
@@ -56,7 +56,7 @@ Search a list of 12 tech terms (like "Application Programming Interface") using
 their acronyms (like "API").
 
 | Query | seaq | fuzzysort | Fuse.js | MiniSearch | uFuzzy |
-|-------|:----:|:---------:|:-------:|:----------:|:------:|
+| ----- | :--: | :-------: | :-----: | :--------: | :----: |
 | API   |  OK  |    OK     |   OK    |     --     |   --   |
 | CLI   |  OK  |    OK     |   --    |     --     |   --   |
 | IDE   |  OK  |    OK     |   --    |     --     |   --   |
@@ -83,8 +83,8 @@ seaq runs with `cache: false` here so every run is a true first search.
 
 ### 10K contacts, searching "nath"
 
-| Library    |   Time  | vs best |
-|------------|--------:|--------:|
+| Library    |    Time | vs best |
+| ---------- | ------: | ------: |
 | uFuzzy     |  279 us |    1.0x |
 | fuzzysort  |  606 us |    2.2x |
 | seaq       | 2.00 ms |    7.2x |
@@ -94,14 +94,14 @@ seaq runs with `cache: false` here so every run is a true first search.
 
 ### 20K cities, searching "san"
 
-| Library    |    Time  | vs best |
-|------------|--------: |--------:|
-| uFuzzy     |   995 us |    1.0x |
-| seaq       |  3.75 ms |    3.8x |
-| fuzzysort  |  5.85 ms |    5.9x |
-| Fuse.js    | 18.7 ms  |   18.8x |
-| MiniSearch | 28.4 ms  |   28.5x |
-| Lunr       |  169 ms  |  169.6x |
+| Library    |    Time | vs best |
+| ---------- | ------: | ------: |
+| uFuzzy     |  995 us |    1.0x |
+| seaq       | 3.75 ms |    3.8x |
+| fuzzysort  | 5.85 ms |    5.9x |
+| Fuse.js    | 18.7 ms |   18.8x |
+| MiniSearch | 28.4 ms |   28.5x |
+| Lunr       |  169 ms |  169.6x |
 
 uFuzzy is fastest here because it only searches flat string arrays. seaq and
 fuzzysort trade places: fuzzysort is 3.3x faster on 10K short names, and seaq is
@@ -116,15 +116,15 @@ prepared-target cache is cleared before each run so it starts cold too.)
 The same `seaq()` call, the same options, the same code. Just more data.
 
 ```js
-seaq(cities, "san", { keys: ["name", "state"] })
+seaq(cities, 'san', { keys: ['name', 'state'] });
 ```
 
-| Size       |   Time   | Results |
-|------------|----------|--------:|
-| 20 cities  |     5 us |       1 |
-| 200 cities |    37 us |      10 |
-| 2K cities  |   334 us |      10 |
-| 20K cities |  3.58 ms |      10 |
+| Size       | Time    | Results |
+| ---------- | ------- | ------: |
+| 20 cities  | 5 us    |       1 |
+| 200 cities | 37 us   |      10 |
+| 2K cities  | 334 us  |      10 |
+| 20K cities | 3.58 ms |      10 |
 
 These are first searches (`cache: false`). Searching the same list again builds
 an index automatically, so there is still nothing to build, rebuild, or
@@ -141,28 +141,26 @@ for "acme" across both fields:
 
 ```js
 // seaq -- 1 line
-seaq(contacts, "acme", { keys: ["company.name", "emails.address"] })
+seaq(contacts, 'acme', { keys: ['company.name', 'emails.address'] });
 
 // fuzzysort -- dot paths work, arrays need a getter
-fuzzysort.go("acme", contacts, {
-  keys: ["company.name", c => c.emails.map(e => e.address).join(" ")],
-})
+fuzzysort.go('acme', contacts, {
+  keys: ['company.name', (c) => c.emails.map((e) => e.address).join(' ')],
+});
 
 // MiniSearch -- this example flattens the fields
 const flat = contacts.map((c, id) => ({
   id,
   companyName: c.company.name,
-  emails: c.emails.map(e => e.address).join(" "),
+  emails: c.emails.map((e) => e.address).join(' '),
 }));
-const ms = new MiniSearch({ fields: ["companyName", "emails"] });
+const ms = new MiniSearch({ fields: ['companyName', 'emails'] });
 ms.addAll(flat);
-ms.search("acme");
+ms.search('acme');
 
 // uFuzzy -- must build a string haystack
-const hay = contacts.map(c =>
-  `${c.company.name} ${c.emails.map(e => e.address).join(" ")}`
-);
-new uFuzzy().search(hay, "acme");
+const hay = contacts.map((c) => `${c.company.name} ${c.emails.map((e) => e.address).join(' ')}`);
+new uFuzzy().search(hay, 'acme');
 ```
 
 MiniSearch can alternatively read nested fields through a custom `extractField`
@@ -182,8 +180,8 @@ new dataset; seaq just scans it.
 
 ### 500 items, dataset alternates each search
 
-| Library    |  Time  | vs best |
-|------------|-------:|--------:|
+| Library    |   Time | vs best |
+| ---------- | -----: | ------: |
 | uFuzzy     |  32 us |    1.0x |
 | fuzzysort  |  57 us |    1.8x |
 | seaq       |  93 us |    2.9x |
@@ -206,8 +204,8 @@ use it. `seaq no index` passes `cache: false` and scans every time.
 
 ### Single search on pre-indexed 10K contacts
 
-| Library       |   Time  | vs best |
-|---------------|--------:|--------:|
+| Library       |    Time | vs best |
+| ------------- | ------: | ------: |
 | fuzzysort     |   19 us |    1.0x |
 | MiniSearch    |   22 us |    1.1x |
 | Lunr          |   51 us |    2.7x |
@@ -220,15 +218,15 @@ fuzzysort's index is an immutable `fuzzysort.snapshot()`.
 
 ### Simulated typing: 7 keystrokes on 10K pre-indexed contacts
 
-| Library       | Total   | Per keystroke |
-|---------------|--------:|--------------:|
-| MiniSearch    |  256 us |        37 us  |
-| fuzzysort     |  398 us |        57 us  |
-| Lunr          |  687 us |        98 us  |
-| uFuzzy        | 2.17 ms |       309 us  |
-| seaq          | 3.92 ms |       560 us  |
-| seaq no index | 13.9 ms |      1.99 ms  |
-| Fuse.js       | 91.2 ms |      13.0 ms  |
+| Library       |   Total | Per keystroke |
+| ------------- | ------: | ------------: |
+| MiniSearch    |  256 us |         37 us |
+| fuzzysort     |  398 us |         57 us |
+| Lunr          |  687 us |         98 us |
+| uFuzzy        | 2.17 ms |        309 us |
+| seaq          | 3.92 ms |        560 us |
+| seaq no index | 13.9 ms |       1.99 ms |
+| Fuse.js       | 91.2 ms |       13.0 ms |
 
 seaq's index makes repeated searches 3.5-5.3x faster than scanning, but MiniSearch
 is still 15-17x faster than seaq when it can reuse its index, and fuzzysort is
@@ -254,11 +252,11 @@ of a firehose of garbage.
 
 ### Engine comparison (fuzziness 0, no index)
 
-| Query      | v1 time  | v1 results | v2 time  | v2 results | Speedup |
-|------------|----------|-----------:|----------|-----------:|--------:|
-| "san"      | 4.08 ms  |      1,894 | 3.04 ms  |      2,183 |    1.3x |
-| "new york" | 3.88 ms  |          3 | 2.25 ms  |          4 |    1.7x |
-| "los ang"  | 3.86 ms  |          5 | 2.33 ms  |         44 |    1.7x |
+| Query      | v1 time | v1 results | v2 time | v2 results | Speedup |
+| ---------- | ------- | ---------: | ------- | ---------: | ------: |
+| "san"      | 4.08 ms |      1,894 | 3.04 ms |      2,183 |    1.3x |
+| "new york" | 3.88 ms |          3 | 2.25 ms |          4 |    1.7x |
+| "los ang"  | 3.86 ms |          5 | 2.33 ms |         44 |    1.7x |
 
 The core scoring engine is 1.3-1.7x faster through pre-lowered targets, bitmask
 pre-filtering, and a quadratic miss penalty, while matching more: shorthand,
@@ -268,10 +266,10 @@ scores more matches for it.
 
 ### The real v2 win: limit + threshold
 
-| Query  | v1 time  | v1 results | v2 time  | v2 results |
-|--------|----------|-----------:|----------|-----------:|
-| "san"  | 4.13 ms  |      1,894 | 2.70 ms  |         10 |
-| "na"   | 4.67 ms  |      4,808 | 3.02 ms  |         10 |
+| Query | v1 time | v1 results | v2 time | v2 results |
+| ----- | ------- | ---------: | ------- | ---------: |
+| "san" | 4.13 ms |      1,894 | 2.70 ms |         10 |
+| "na"  | 4.67 ms |      4,808 | 3.02 ms |         10 |
 
 v1 scored and sorted every item, then you called `.slice(0, 10)` to get the top
 results. A query like "nath" on 10K contacts returned 9,756 results -- 97.5%
