@@ -1,12 +1,12 @@
 {
-  "files": [],
-  "extends": "./tsconfig.options.json",
-  "compilerOptions": {
-    "outDir": "./.tsc-out"
-  },
-  "references": [
-    { "path": "packages/test-data" },
-    { "path": "packages/core" },
-    { "path": "apps/website" }
-  ]
+	"files": [],
+	"extends": "./tsconfig.options.json",
+	"compilerOptions": {
+		"outDir": "./.tsc-out"
+	},
+	"references": [
+		{ "path": "packages/test-data" },
+		{ "path": "packages/core" },
+		{ "path": "apps/website" }
+	]
 }

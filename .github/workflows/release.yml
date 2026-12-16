@@ -29,12 +29,12 @@ on:
   workflow_dispatch:
     inputs:
       dry-run:
-        description: 'Dry run (cut the release on the runner, npm publish --dry-run, push nothing)'
+        description: "Dry run (cut the release on the runner, npm publish --dry-run, push nothing)"
         required: false
         type: boolean
         default: true
       major:
-        description: 'Allow a major release'
+        description: "Allow a major release"
         required: false
         type: boolean
         default: false

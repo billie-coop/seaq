@@ -1,46 +1,46 @@
 {
-  "name": "seaq-monorepo",
-  "private": true,
-  "version": "2.0.0",
-  "workspaces": {
-    "packages": [
-      "packages/*",
-      "apps/*"
-    ],
-    "catalog": {
-      "@leeoniya/ufuzzy": "1.0.19",
-      "@types/lunr": "2.3.7",
-      "fuse.js": "7.1.0",
-      "fuzzysort": "4.0.2",
-      "lunr": "2.3.9",
-      "minisearch": "7.2.0",
-      "seaq-v1": "npm:seaq@1.1.5",
-      "typescript": "7.0.2",
-      "vite-plus": "1.8.0"
-    }
-  },
-  "engines": {
-    "node": ">=22"
-  },
-  "scripts": {
-    "dev": "bun run --filter @billie-coop/seaq build && (bun run --filter @billie-coop/seaq dev & bun run --filter website dev & wait)",
-    "check": "vp check",
-    "check:fix": "vp check --fix",
-    "typecheck": "tsc -b",
-    "test": "vp test",
-    "coverage": "bun run --filter @billie-coop/seaq test:coverage",
-    "report": "bun run --filter @billie-coop/seaq report",
-    "build": "bun run --filter '*' build",
-    "verify": "vp check && tsc -b && vp test && bun run coverage && bun run build",
-    "charlotte": "charlotte",
-    "pack:dry-run": "cd packages/core && bun pm pack --dry-run",
-    "clean": "rm -rf .tsc-out packages/*/dist apps/*/dist",
-    "bench:save": "bun run --filter @billie-coop/seaq bench:save"
-  },
-  "devDependencies": {
-    "@billie-coop/charlotte": "0.2.1",
-    "@vitest/coverage-v8": "5.1.1",
-    "typescript": "catalog:",
-    "vite-plus": "catalog:"
-  }
+	"name": "seaq-monorepo",
+	"private": true,
+	"version": "2.0.0",
+	"workspaces": {
+		"packages": [
+			"packages/*",
+			"apps/*"
+		],
+		"catalog": {
+			"@leeoniya/ufuzzy": "1.0.19",
+			"@types/lunr": "2.3.7",
+			"fuse.js": "7.1.0",
+			"fuzzysort": "4.0.2",
+			"lunr": "2.3.9",
+			"minisearch": "7.2.0",
+			"seaq-v1": "npm:seaq@1.1.5",
+			"typescript": "7.0.2",
+			"vite-plus": "1.8.0"
+		}
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"dev": "bun run --filter @billie-coop/seaq build && (bun run --filter @billie-coop/seaq dev & bun run --filter website dev & wait)",
+		"check": "vp check",
+		"check:fix": "vp check --fix",
+		"typecheck": "tsc -b",
+		"test": "vp test",
+		"coverage": "bun run --filter @billie-coop/seaq test:coverage",
+		"report": "bun run --filter @billie-coop/seaq report",
+		"build": "bun run --filter '*' build",
+		"verify": "vp check && tsc -b && vp test && bun run coverage && bun run build",
+		"charlotte": "charlotte",
+		"pack:dry-run": "cd packages/core && bun pm pack --dry-run",
+		"clean": "rm -rf .tsc-out packages/*/dist apps/*/dist",
+		"bench:save": "bun run --filter @billie-coop/seaq bench:save"
+	},
+	"devDependencies": {
+		"@billie-coop/charlotte": "0.2.1",
+		"@vitest/coverage-v8": "5.1.1",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	}
 }

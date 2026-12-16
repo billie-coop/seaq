@@ -1,18 +1,18 @@
 {
-  "extends": "../../tsconfig.options.json",
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "rootDir": "../..",
-    "outDir": "./dist",
-    "noEmit": true,
-    "composite": false,
-    "declaration": false,
-    "declarationMap": false,
-    "emitDeclarationOnly": false,
-    "paths": {
-      "@billie-coop/seaq": ["../../packages/core/src/index.ts"]
-    }
-  },
-  "include": ["src"],
-  "references": [{ "path": "../../packages/test-data" }]
+	"extends": "../../tsconfig.options.json",
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"rootDir": "../..",
+		"outDir": "./dist",
+		"noEmit": true,
+		"composite": false,
+		"declaration": false,
+		"declarationMap": false,
+		"emitDeclarationOnly": false,
+		"paths": {
+			"@billie-coop/seaq": ["../../packages/core/src/index.ts"]
+		}
+	},
+	"include": ["src"],
+	"references": [{ "path": "../../packages/test-data" }]
 }
