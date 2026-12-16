@@ -1,4 +1,3 @@
-import { version as seaqVersion } from "../../../packages/core/package.json";
 import { workspaces } from "../../../package.json";
 import type { EngineKey } from "./App";
 
@@ -7,7 +6,10 @@ const seaqV1Version = catalog["seaq-v1"].replace(/^npm:seaq@/, "");
 
 /** Where each library lives, and the version this page runs. */
 export const libraries: Record<EngineKey, { repo: string; version: string }> = {
-	seaq: { repo: "https://github.com/billie-coop/seaq", version: seaqVersion },
+	seaq: {
+		repo: "https://github.com/billie-coop/seaq",
+		version: __SEAQ_VERSION__,
+	},
 	seaqv1: {
 		repo: `https://github.com/billie-coop/seaq/tree/v${seaqV1Version}`,
 		version: seaqV1Version,
