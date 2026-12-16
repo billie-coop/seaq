@@ -16,7 +16,8 @@ const pick = <T>(items: T[]) => items[Math.floor(rnd() * items.length)]!;
 const contacts = sets.contacts.data as Contact[];
 const cities = sets.cities.data as City[];
 
-describe("on random records", () => {
+// Hundreds of searches over 20,000 cities: about 5 s on CI with coverage
+describe("on random records", { timeout: 30_000 }, () => {
 	test("an exact match ranks first", () => {
 		for (let t = 0; t < TRIALS; t++) {
 			const c = pick(contacts);

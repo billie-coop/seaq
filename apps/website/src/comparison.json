@@ -1,0 +1,653 @@
+{
+	"seed": 2,
+	"cases": 72,
+	"kinds": [
+		{
+			"name": "contacts: both names' first 3 letters",
+			"searches": 100
+		},
+		{
+			"name": "contacts: first name only",
+			"searches": 100
+		},
+		{
+			"name": "contacts: last name, first name",
+			"searches": 100
+		},
+		{
+			"name": "contacts: a letter dropped",
+			"searches": 100
+		},
+		{
+			"name": "contacts: a letter doubled",
+			"searches": 100
+		},
+		{
+			"name": "contacts: two letters swapped",
+			"searches": 100
+		},
+		{
+			"name": "cities: name",
+			"searches": 100
+		},
+		{
+			"name": "cities: name, accents dropped",
+			"searches": 100
+		},
+		{
+			"name": "cities: city state",
+			"searches": 100
+		},
+		{
+			"name": "cities: a letter dropped",
+			"searches": 100
+		},
+		{
+			"name": "cities: a letter doubled",
+			"searches": 100
+		},
+		{
+			"name": "cities: two letters swapped",
+			"searches": 100
+		},
+		{
+			"name": "locales: language region",
+			"searches": 100
+		},
+		{
+			"name": "locales: region language",
+			"searches": 100
+		},
+		{
+			"name": "locales: native name, accents dropped",
+			"searches": 96
+		},
+		{
+			"name": "locales: two letters swapped in the region",
+			"searches": 100
+		}
+	],
+	"sets": {
+		"cities": 20063,
+		"contacts": 1000,
+		"books": 23,
+		"phrases": 48,
+		"locales": 235
+	},
+	"libraries": [
+		{
+			"name": "seaq 2",
+			"settings": "fuzziness 0.2 (0 for locales), limit 10, threshold 0.3",
+			"cases": 69,
+			"generated": {
+				"first": 0.9706,
+				"top3": 0.9819
+			},
+			"kinds": [
+				{
+					"first": 0.98,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.99,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.93,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.93,
+					"top3": 0.94
+				},
+				{
+					"first": 0.78,
+					"top3": 0.8
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.98,
+					"top3": 0.99
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.94,
+					"top3": 0.98
+				}
+			],
+			"medianMs": {
+				"cities": 0.9057,
+				"contacts": 0.1315,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.0047
+			}
+		},
+		{
+			"name": "seaq 1.x",
+			"settings": "fuzziness 0.2 (0 for locales)",
+			"cases": 53,
+			"generated": {
+				"first": 0.764,
+				"top3": 0.7884
+			},
+			"kinds": [
+				{
+					"first": 0.97,
+					"top3": 1
+				},
+				{
+					"first": 0.96,
+					"top3": 0.94
+				},
+				{
+					"first": 0.02,
+					"top3": 0.06
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.96,
+					"top3": 1
+				},
+				{
+					"first": 0.94,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.58,
+					"top3": 0.71
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.97,
+					"top3": 0.98
+				},
+				{
+					"first": 0.85,
+					"top3": 0.86
+				},
+				{
+					"first": 0.7,
+					"top3": 0.77
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.71,
+					"top3": 0.71
+				},
+				{
+					"first": 0.0938,
+					"top3": 0.1042
+				},
+				{
+					"first": 0.47,
+					"top3": 0.48
+				}
+			],
+			"medianMs": {
+				"cities": 9.0228,
+				"contacts": 0.4977,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.0637
+			}
+		},
+		{
+			"name": "fuzzysort",
+			"settings": "threshold 0.5, limit 10",
+			"cases": 61,
+			"generated": {
+				"first": 0.5838,
+				"top3": 0.5856
+			},
+			"kinds": [
+				{
+					"first": 0.95,
+					"top3": 1
+				},
+				{
+					"first": 0.92,
+					"top3": 0.89
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.23,
+					"top3": 0.23
+				},
+				{
+					"first": 0,
+					"top3": 0
+				},
+				{
+					"first": 0,
+					"top3": 0
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.2,
+					"top3": 0.2
+				},
+				{
+					"first": 0,
+					"top3": 0
+				},
+				{
+					"first": 0,
+					"top3": 0
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.99,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.05,
+					"top3": 0.05
+				}
+			],
+			"medianMs": {
+				"cities": 0.0187,
+				"contacts": 0.0041,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.0045
+			}
+		},
+		{
+			"name": "Fuse.js",
+			"settings": "its defaults: threshold 0.6, distance 100",
+			"cases": 56,
+			"generated": {
+				"first": 0.72,
+				"top3": 0.8138
+			},
+			"kinds": [
+				{
+					"first": 0.5,
+					"top3": 0.71
+				},
+				{
+					"first": 0.93,
+					"top3": 0.87
+				},
+				{
+					"first": 0.58,
+					"top3": 0.75
+				},
+				{
+					"first": 0.36,
+					"top3": 0.55
+				},
+				{
+					"first": 0.42,
+					"top3": 0.6
+				},
+				{
+					"first": 0.18,
+					"top3": 0.37
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.86,
+					"top3": 0.95
+				},
+				{
+					"first": 0.77,
+					"top3": 0.93
+				},
+				{
+					"first": 0.81,
+					"top3": 0.88
+				},
+				{
+					"first": 0.95,
+					"top3": 0.97
+				},
+				{
+					"first": 0.71,
+					"top3": 0.81
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.49,
+					"top3": 0.64
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.96,
+					"top3": 0.99
+				}
+			],
+			"medianMs": {
+				"cities": 46.4818,
+				"contacts": 6.3474,
+				"books": 0,
+				"phrases": 0,
+				"locales": 2.2503
+			}
+		},
+		{
+			"name": "MiniSearch",
+			"settings": "prefix, fuzzy 0.2, its default weights",
+			"cases": 55,
+			"generated": {
+				"first": 0.8869,
+				"top3": 0.9219
+			},
+			"kinds": [
+				{
+					"first": 0.95,
+					"top3": 1
+				},
+				{
+					"first": 0.99,
+					"top3": 0.99
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.33,
+					"top3": 0.59
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.88,
+					"top3": 0.93
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.93,
+					"top3": 0.96
+				},
+				{
+					"first": 0.93,
+					"top3": 0.94
+				},
+				{
+					"first": 0.56,
+					"top3": 0.56
+				},
+				{
+					"first": 0.99,
+					"top3": 1
+				},
+				{
+					"first": 0.97,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.66,
+					"top3": 0.78
+				}
+			],
+			"medianMs": {
+				"cities": 0.3448,
+				"contacts": 0.0288,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.049
+			}
+		},
+		{
+			"name": "uFuzzy",
+			"settings": "intraMode 1, one substitution, transposition or deletion",
+			"cases": 49,
+			"generated": {
+				"first": 0.7747,
+				"top3": 0.7872
+			},
+			"kinds": [
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0,
+					"top3": 0
+				},
+				{
+					"first": 0.93,
+					"top3": 0.93
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.98,
+					"top3": 1
+				},
+				{
+					"first": 0.11,
+					"top3": 0.1
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.72,
+					"top3": 0.85
+				},
+				{
+					"first": 0.91,
+					"top3": 0.91
+				},
+				{
+					"first": 0.86,
+					"top3": 0.91
+				},
+				{
+					"first": 1,
+					"top3": 1
+				},
+				{
+					"first": 0.81,
+					"top3": 0.82
+				},
+				{
+					"first": 0.1146,
+					"top3": 0.1146
+				},
+				{
+					"first": 0.96,
+					"top3": 0.96
+				}
+			],
+			"medianMs": {
+				"cities": 1.8635,
+				"contacts": 0.7566,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.996
+			}
+		},
+		{
+			"name": "Lunr",
+			"settings": "each word as *word*",
+			"cases": 31,
+			"generated": {
+				"first": 0.3577,
+				"top3": 0.4566
+			},
+			"kinds": [
+				{
+					"first": 0.9,
+					"top3": 0.99
+				},
+				{
+					"first": 0.7,
+					"top3": 0.7
+				},
+				{
+					"first": 0.64,
+					"top3": 0.79
+				},
+				{
+					"first": 0.27,
+					"top3": 0.47
+				},
+				{
+					"first": 0.09,
+					"top3": 0.33
+				},
+				{
+					"first": 0.16,
+					"top3": 0.4
+				},
+				{
+					"first": 0.57,
+					"top3": 0.61
+				},
+				{
+					"first": 0.03,
+					"top3": 0.02
+				},
+				{
+					"first": 0.34,
+					"top3": 0.5
+				},
+				{
+					"first": 0.18,
+					"top3": 0.19
+				},
+				{
+					"first": 0.01,
+					"top3": 0.04
+				},
+				{
+					"first": 0.03,
+					"top3": 0.05
+				},
+				{
+					"first": 0.65,
+					"top3": 0.78
+				},
+				{
+					"first": 0.75,
+					"top3": 0.85
+				},
+				{
+					"first": 0.0833,
+					"top3": 0.1354
+				},
+				{
+					"first": 0.32,
+					"top3": 0.45
+				}
+			],
+			"medianMs": {
+				"cities": 7.7825,
+				"contacts": 0.2517,
+				"books": 0,
+				"phrases": 0,
+				"locales": 0.3242
+			}
+		}
+	]
+}

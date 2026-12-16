@@ -464,7 +464,8 @@ test('nested objects: "acme" in company.name and emails.address', () => {
 			`  ${`${lib}:`.padEnd(12)}${names.join(", ")} (${names.length} results) ${note}`,
 		);
 	}
-	expect(found[0][1]).toEqual(["Alice Chen", "Frank Liu"]);
+	// The Acme contacts first; a weak match on scattered letters may follow
+	expect(found[0][1].slice(0, 2)).toEqual(["Alice Chen", "Frank Liu"]);
 });
 
 test("changing data: 500 items, the dataset alternates each search", () => {
