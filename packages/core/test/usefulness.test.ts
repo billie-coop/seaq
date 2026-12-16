@@ -36,7 +36,8 @@ const floors: Record<string, [number, number]> = {
 	"locale languages": [1, 1],
 };
 
-describe("sweeps", () => {
+// Hundreds of searches over 20,000 cities: about 5 s on CI with coverage
+describe("sweeps", { timeout: 30_000 }, () => {
 	for (const sweep of sweeps()) {
 		test(`${sweep.name} (${sweep.probes.length} searches)`, () => {
 			const [first, top3] = floors[sweep.name] ?? [1, 1];
@@ -61,7 +62,8 @@ const generatedFloors: Record<string, [number, number]> = {
 	"locales: two letters swapped in the region": [0.94, 0.98],
 };
 
-describe("generated searches", () => {
+// Hundreds of searches over 20,000 cities: about 5 s on CI with coverage
+describe("generated searches", { timeout: 30_000 }, () => {
 	for (const seed of [TUNING_SEED, HELD_OUT_SEED]) {
 		for (const sweep of generated(seed)) {
 			test(`seed ${seed}, ${sweep.name}`, () => {
