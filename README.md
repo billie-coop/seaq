@@ -24,11 +24,11 @@ For installation, usage, and the full API see **[`packages/core/README.md`](./pa
 
 This is a Bun workspaces monorepo.
 
-| Workspace                                    | Description                                                                                                                                                                                                                       |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/core`](./packages/core)           | The published `@billie-coop/seaq` library.                                                                                                                                                                                        |
-| [`packages/test-data`](./packages/test-data) | Shared fixtures (contacts, cities, books) consumed by tests and the docs site. Not published.                                                                                                                                     |
-| [`apps/website`](./apps/website)             | Docs site with an interactive playground comparing seaq against fuzzysort, Fuse.js, MiniSearch, uFuzzy, and Lunr — including bring-your-own-JSON data. Live at [billie-coop.github.io/seaq](https://billie-coop.github.io/seaq/). |
+| Workspace | Description |
+|---------|-------------|
+| [`packages/core`](./packages/core) | The published `@billie-coop/seaq` library. |
+| [`packages/test-data`](./packages/test-data) | Shared fixtures (contacts, cities, books) consumed by tests and the docs site. Not published. |
+| [`apps/website`](./apps/website) | Docs site with an interactive playground comparing seaq against fuzzysort, Fuse.js, MiniSearch, uFuzzy, and Lunr — including bring-your-own-JSON data. Live at [billie-coop.github.io/seaq](https://billie-coop.github.io/seaq/). |
 
 Other docs:
 

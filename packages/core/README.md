@@ -45,10 +45,10 @@ const people = [
 ];
 const keys = ['firstName', 'lastName'];
 
-seaq(people, 'steplau', { keys }); // shorthand: word prefixes typed together
-seaq(people, 'laguht', { keys }); // adjacent letters swapped
+seaq(people, 'steplau', { keys });        // shorthand: word prefixes typed together
+seaq(people, 'laguht', { keys });         // adjacent letters swapped
 seaq(people, 'laughton steph', { keys }); // words in any order
-seaq(people, 'stephin', { keys }); // a typo: "i" isn't in "Stephen"
+seaq(people, 'stephin', { keys });        // a typo: "i" isn't in "Stephen"
 // => Stephen Laughton ranks first for each
 ```
 
@@ -156,7 +156,7 @@ The index is keyed on the array in a `WeakMap`, so it's garbage-collected with t
 Control it with the `cache` option:
 
 ```typescript
-seaq(list, query, { cache: true }); // index on the first search
+seaq(list, query, { cache: true });  // index on the first search
 seaq(list, query, { cache: false }); // never index; always re-read the items
 ```
 
@@ -171,14 +171,14 @@ Returns a new array of matching items sorted by relevance (highest score first).
 
 ### Options
 
-| Option           | Type       | Default | Description                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keys`           | `string[]` | --      | Fields to search. Supports dot notation for nested properties (`'address.city'`) and automatic array traversal (`'emails.address'`). An item's values are joined with spaces and searched as one string. Omit when searching a plain `string[]`; without `keys`, non-string items are matched against their JSON representation.                                                                                          |
-| `fuzziness`      | `number`   | `0.2`   | Tolerance for query characters that can't be matched in order (typos, extra letters like `johnn` for `john`), from 0 to 1 (clamped). `0.2` = light typo tolerance: unmatched characters are allowed and scored lower. `0` = every query character must be matched (fastest). `0.5` = moderate. `0.8`+ = very loose. Shorthand (`steplau`), acronyms, adjacent swaps (`laguht`) and any word order match at every setting. |
-| `limit`          | `number`   | `10`    | Maximum results to return. Uses a min-heap internally for O(n log k) selection, faster than full-sorting then slicing. Set to `Infinity` to return all matches; `0` or negative returns `[]`.                                                                                                                                                                                                                             |
-| `threshold`      | `number`   | `0.3`   | Relative score cutoff. Results scoring below `topScore * threshold` are dropped. `0` = no filtering (return everything with score > 0). `1` = only results tied with the best score, however low it is. Note: higher = stricter -- the opposite polarity of Fuse.js's `threshold`.                                                                                                                                        |
-| `includeMatches` | `boolean`  | `false` | When `true`, returns `SeaqResult<T>` objects with per-field match metadata (character positions, matched value, per-match score) instead of plain items.                                                                                                                                                                                                                                                                  |
-| `cache`          | `boolean`  | --      | Unset: an array is indexed on its second search. `true`: indexed on the first search. `false`: never indexed. Results are identical either way. Items mutated in place aren't detected once indexed -- replace them instead. See [Repeated searches](#repeated-searches-typeahead).                                                                                                                                       |
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `keys` | `string[]` | -- | Fields to search. Supports dot notation for nested properties (`'address.city'`) and automatic array traversal (`'emails.address'`). An item's values are joined with spaces and searched as one string. Omit when searching a plain `string[]`; without `keys`, non-string items are matched against their JSON representation. |
+| `fuzziness` | `number` | `0.2` | Tolerance for query characters that can't be matched in order (typos, extra letters like `johnn` for `john`), from 0 to 1 (clamped). `0.2` = light typo tolerance: unmatched characters are allowed and scored lower. `0` = every query character must be matched (fastest). `0.5` = moderate. `0.8`+ = very loose. Shorthand (`steplau`), acronyms, adjacent swaps (`laguht`) and any word order match at every setting. |
+| `limit` | `number` | `10` | Maximum results to return. Uses a min-heap internally for O(n log k) selection, faster than full-sorting then slicing. Set to `Infinity` to return all matches; `0` or negative returns `[]`. |
+| `threshold` | `number` | `0.3` | Relative score cutoff. Results scoring below `topScore * threshold` are dropped. `0` = no filtering (return everything with score > 0). `1` = only results tied with the best score, however low it is. Note: higher = stricter -- the opposite polarity of Fuse.js's `threshold`. |
+| `includeMatches` | `boolean` | `false` | When `true`, returns `SeaqResult<T>` objects with per-field match metadata (character positions, matched value, per-match score) instead of plain items. |
+| `cache` | `boolean` | -- | Unset: an array is indexed on its second search. `true`: indexed on the first search. `false`: never indexed. Results are identical either way. Items mutated in place aren't detected once indexed -- replace them instead. See [Repeated searches](#repeated-searches-typeahead). |
 
 ### Types
 
@@ -190,27 +190,27 @@ interface SeaqResult<T> {
 }
 
 interface SeaqMatch {
-  key?: string; // Field key (undefined without keys)
-  value: string; // The field value that was scored; indices are relative to it
-  indices: [number, number][]; // Highlight ranges as [start, end] pairs (inclusive)
-  score: number; // The item's score
+  key?: string;      // Field key (undefined without keys)
+  value: string;     // The field value that was scored; indices are relative to it
+  indices: [number, number][];  // Highlight ranges as [start, end] pairs (inclusive)
+  score: number;     // The item's score
 }
 ```
 
 ## Feature comparison
 
-| Feature               |   seaq    | fuzzysort  |      fuse.js      |     minisearch     | ufuzzy |      lunr       |
-| --------------------- | :-------: | :--------: | :---------------: | :----------------: | :----: | :-------------: |
-| Exact match           |    yes    |    yes     |        yes        |        yes         |  yes   |       yes       |
-| Fuzzy/typo tolerance  |    yes    |     no     |        yes        |      partial       |  yes   |     partial     |
-| Partial/prefix match  |    yes    |    yes     |        yes        |        yes         |  yes   |       yes       |
-| Acronym bonus         |    yes    |    yes     |       weak        |         no         |   no   |       no        |
-| Nested object access  |    yes    |    yes     |        yes        | via `extractField` |   no   | via `extractor` |
-| Array field traversal |  **yes**  | via getter |      partial      |         no         |   no   |       no        |
-| Cross-field matching  |    yes    |    yes     | via logical query |   yes (per word)   |   no   | yes (per word)  |
-| Match highlighting    |    yes    |    yes     |        yes        |        yes         |  yes   |       no        |
-| Index                 | automatic |  optional  |     required      |      required      |   no   |    required     |
-| Zero dependencies     |    yes    |    yes     |        yes        |        yes         |  yes   |       yes       |
+| Feature | seaq | fuzzysort | fuse.js | minisearch | ufuzzy | lunr |
+|---------|:----:|:---------:|:-------:|:----------:|:------:|:----:|
+| Exact match | yes | yes | yes | yes | yes | yes |
+| Fuzzy/typo tolerance | yes | no | yes | partial | yes | partial |
+| Partial/prefix match | yes | yes | yes | yes | yes | yes |
+| Acronym bonus | yes | yes | weak | no | no | no |
+| Nested object access | yes | yes | yes | via `extractField` | no | via `extractor` |
+| Array field traversal | **yes** | via getter | partial | no | no | no |
+| Cross-field matching | yes | yes | via logical query | yes (per word) | no | yes (per word) |
+| Match highlighting | yes | yes | yes | yes | yes | no |
+| Index | automatic | optional | required | required | no | required |
+| Zero dependencies | yes | yes | yes | yes | yes | yes |
 
 ## When to use seaq
 

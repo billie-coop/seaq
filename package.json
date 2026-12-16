@@ -1,7 +1,7 @@
 {
   "name": "seaq-monorepo",
-  "version": "2.0.0",
   "private": true,
+  "version": "2.0.0",
   "workspaces": {
     "packages": [
       "packages/*",
@@ -18,6 +18,9 @@
       "typescript": "7.0.2",
       "vite-plus": "1.8.0"
     }
+  },
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
     "dev": "bun run --filter @billie-coop/seaq build && (bun run --filter @billie-coop/seaq dev & bun run --filter website dev & wait)",
@@ -39,8 +42,5 @@
     "@vitest/coverage-v8": "5.1.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
-  },
-  "engines": {
-    "node": ">=22"
   }
 }

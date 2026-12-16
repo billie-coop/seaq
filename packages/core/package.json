@@ -2,17 +2,6 @@
   "name": "@billie-coop/seaq",
   "version": "2.0.0",
   "description": "Zero-dependency fuzzy search — one function, no setup, no index to manage",
-  "keywords": [
-    "filter",
-    "fuzzy",
-    "search",
-    "string_score",
-    "text-search"
-  ],
-  "homepage": "https://billie-coop.github.io/seaq/",
-  "bugs": {
-    "url": "https://github.com/billie-coop/seaq/issues"
-  },
   "license": "MIT",
   "author": "Stephen Laughton",
   "repository": {
@@ -20,12 +9,18 @@
     "url": "git+https://github.com/billie-coop/seaq.git",
     "directory": "packages/core"
   },
-  "files": [
-    "dist",
-    "CHANGELOG.md"
+  "keywords": [
+    "search",
+    "string_score",
+    "fuzzy",
+    "text-search",
+    "filter"
   ],
+  "bugs": {
+    "url": "https://github.com/billie-coop/seaq/issues"
+  },
+  "homepage": "https://billie-coop.github.io/seaq/",
   "type": "module",
-  "sideEffects": false,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -41,6 +36,11 @@
       }
     }
   },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",

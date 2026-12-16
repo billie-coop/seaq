@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -19,7 +19,7 @@
 /* Shared Billie co-op shell. The comparison playground keeps its own layout. */
 :root {
   color-scheme: light;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --site-bg: #fafbfc;
   --site-text: #20252d;
   --site-muted: #596273;
@@ -123,11 +123,11 @@
   border-color: var(--site-accent);
 }
 
-.site-nav a[aria-current='page'] {
+.site-nav a[aria-current="page"] {
   background: var(--site-soft);
 }
 
-.site-nav a[aria-current='page'],
+.site-nav a[aria-current="page"],
 .site-nav a:hover,
 .site-footer a:hover {
   color: var(--site-accent);
