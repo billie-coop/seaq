@@ -1,0 +1,10 @@
+// serenity-now keeps each workspace's package.json dependencies and tsconfig
+// paths and references in sync with its imports: `bun run sync` writes them,
+// `bun run sync:check` (in verify and CI) fails when they drift.
+// https://billie-coop.github.io/serenity-now/
+{
+	"workspaceTypes": {
+		"apps/*": { "type": "app" },
+		"packages/*": { "type": "shared-package" },
+	},
+}

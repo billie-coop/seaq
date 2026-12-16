@@ -1,0 +1,9 @@
+// Not built: vp pack builds src/ into dist/. This tells serenity-now so, so it
+// maps the package's entry point (dist/index.d.ts) back to src/index.ts for the
+// website's tsconfig paths. Without it the website would type-check against
+// dist/, which doesn't exist before a build.
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": { "rootDir": ".", "outDir": "../dist" },
+	"include": ["."]
+}

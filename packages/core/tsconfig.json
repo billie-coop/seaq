@@ -4,7 +4,11 @@
 	"compilerOptions": {
 		"outDir": "../../.tsc-out/packages/core",
 		"resolveJsonModule": true,
-		"noUncheckedIndexedAccess": false
+		"noUncheckedIndexedAccess": false,
+		"paths": {
+			"@seaq/test-data": ["../test-data/src/index.ts"],
+			"@seaq/test-data/*": ["../test-data/src/*"]
+		}
 	},
 	"references": [{ "path": "../test-data" }]
 }
