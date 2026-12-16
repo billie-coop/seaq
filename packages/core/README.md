@@ -52,7 +52,7 @@ seaq(people, 'stephin', { keys });        // a typo: "i" isn't in "Stephen"
 // => Stephen Laughton ranks first for each
 ```
 
-Shorthand, acronyms, adjacent swaps and word order work at every `fuzziness`; each swap or a reversed word order costs a little score. Typos -- characters that aren't in the item at all -- need `fuzziness` above 0. The default `0.2` allows them at a lower score; `fuzziness: 0` rejects them.
+Shorthand, acronyms, adjacent swaps and word order work at every `fuzziness`; each swap costs about as much as a typo, and a reversed word order a little score. Typos -- characters that aren't in the item at all -- need `fuzziness` above 0. The default `0.2` allows them at a lower score; `fuzziness: 0` rejects them.
 
 ### Nested objects (dot notation)
 
@@ -88,7 +88,7 @@ seaq(['apple', 'banana', 'orange'], 'app');
 
 ### Acronym matching
 
-Characters that start a word score extra, so acronyms and initials find what they stand for. Capitals you type also earn a small bonus where the item has the same capital:
+Characters that start a word score extra, so acronyms and initials find what they stand for. A run of letters still counts more, so a prefix beats initials ("jul" finds Julie before Judith Long), and a word found whole beats letters scattered across the item. Capitals you type also earn a small bonus where the item has the same capital:
 
 ```typescript
 seaq(['Hillsdale Michigan', 'Historical Museum'], 'HiMi');
@@ -113,9 +113,9 @@ seaq(['Лев Толстой', 'Антон Чехов'], 'толст'); // ['Л�
 seaq(['北京市', '北京大学', '南京大学'], '北大'); // ['北京大学', '北京市']
 ```
 
-Ranking was tuned on English. Word-start bonuses (for acronyms like "NYC") use the start of the text and ordinary spaces, without language-specific word segmentation, so text without spaces between words gets no bonus inside it. Swaps and typo tolerance work as usual.
+Ranking was tuned on English. A word starts at the start of the text and after any character that isn't a letter or digit (a space, `(`, `-`, `、`), without language-specific word segmentation, so text without spaces between words gets no word-start bonus inside it. Swaps and typo tolerance work as usual.
 
-Text isn't Unicode-normalized, and seaq doesn't fold accents ("jose" finds "José" only as a weaker fuzzy match), transliterate ("beijing" won't find "北京"), convert between hiragana and katakana, or match Korean initial consonants ("ㄱㄴ" won't find "강남").
+Latin letters with accents match their plain forms ("jose" finds "José", "lodz" finds "Łódź"), and an accent you type ranks the accented form first. Otherwise text isn't Unicode-normalized, and seaq doesn't transliterate ("beijing" won't find "北京"), convert between hiragana and katakana, or match Korean initial consonants ("ㄱㄴ" won't find "강남").
 
 Highlight ranges are inclusive JavaScript (UTF-16) offsets. They never split a character outside the BMP in half, but they can cover only part of a sequence that displays as one character: an accent stored as a separate combining mark, or one person in a combined emoji like 👩‍💻.
 

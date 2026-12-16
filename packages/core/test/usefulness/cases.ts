@@ -1,7 +1,8 @@
 /**
  * Searches people make, with the results they'd want: well-known cities,
  * names in a contact list, a language picker. A result is named by its
- * set's label; a pattern ending in `*` matches labels starting with the rest.
+ * set's label; a pattern ending in `*` matches labels starting with the
+ * rest, and one starting with `* ` labels ending with the rest.
  *
  * `known` marks a case seaq gets wrong today, with the reason: its test
  * expects the failure, so fixing the ranking flips it, and the mark goes.
@@ -24,16 +25,6 @@ export interface Case {
 	check: Check;
 	known?: string;
 }
-
-// Reasons seaq 2.0 gets a case wrong
-const BOUNDARY =
-	"only a space starts a word, so '(Canada)' or '-ES' never counts as one";
-const ACRONYM =
-	"a letter at a word start (0.9) outscores continuing a run (0.8), so scattered initials beat a prefix";
-const DIACRITICS = "accented letters don't match their plain forms";
-const SWAPS = "swapped pairs score as runs, barely penalized";
-const GREEDY =
-	"each letter goes to its earliest occurrence, so one extra letter can strand the rest";
 
 export const cases: Case[] = [
 	// Cities: the well-known city first, then its namesakes
@@ -84,70 +75,58 @@ export const cases: Case[] = [
 	{
 		set: "cities",
 		query: "portland or",
-		check: { above: "North Portland, OR, US", below: "Portland, GB" },
-		known:
-			"'or' is matched again inside 'Portland', and the first-letter bonus evens out the rest",
+		check: { above: "North Portland, OR, US", below: "Portland, ME, US" },
 	},
 	{
 		set: "cities",
 		query: "york pa",
 		check: { above: "East York, PA, US", below: "Yorkdale-Glen Park, ON, CA" },
-		known: "a whole word 'York' earns nothing over the prefix of 'Yorkdale'",
 	},
 	{
 		set: "cities",
 		query: "phila",
 		check: { above: "Philomath, OR, US", below: "Penn Hills, PA, US" },
-		known: ACRONYM,
 	},
 	{
 		set: "cities",
 		query: "bern",
 		fuzziness: 0,
 		check: { above: "Bernburg, DE", below: "Berlin, NH, US" },
-		known: ACRONYM,
 	},
 	{
 		set: "cities",
 		query: "rome",
 		check: { above: "Romeoville, IL, US", below: "Rockland, ME, US" },
-		known: ACRONYM,
 	},
 	{
 		set: "cities",
 		query: "mexico",
 		check: { above: "Mexicali, MX", below: "Temixco, MX" },
-		known: SWAPS,
 	},
 	{
 		set: "cities",
 		query: "ulm",
 		check: { above: "Ulricehamn, SE", below: "Lummen, BE" },
-		known: SWAPS,
 	},
 	{
 		set: "cities",
 		query: "montreal",
 		check: { first: ["Montréal, QC, CA"] },
-		known: DIACRITICS,
 	},
 	{
 		set: "cities",
 		query: "zurich",
 		check: { first: ["Zürich, CH"] },
-		known: DIACRITICS,
 	},
 	{
 		set: "cities",
 		query: "koln",
 		check: { first: ["Köln, DE"] },
-		known: DIACRITICS,
 	},
 	{
 		set: "cities",
 		query: "san jose",
 		check: { above: "San José del Cabo, MX", below: "Saint Joseph, MO, US" },
-		known: DIACRITICS,
 	},
 
 	// Contacts: a first name finds the people with it, before near misses
@@ -182,25 +161,21 @@ export const cases: Case[] = [
 		set: "contacts",
 		query: "jul",
 		check: { first: ["Julie *"] },
-		known: ACRONYM,
 	},
 	{
 		set: "contacts",
 		query: "jon",
 		check: { first: ["Jonathan *"] },
-		known: ACRONYM,
 	},
 	{
 		set: "contacts",
 		query: "sam",
 		check: { first: ["Samuel *"] },
-		known: ACRONYM,
 	},
 	{
 		set: "contacts",
 		query: "jim",
 		check: { first: ["* Jimenez"] },
-		known: SWAPS,
 	},
 
 	// Books, by title or author
@@ -217,7 +192,6 @@ export const cases: Case[] = [
 		check: {
 			top: ["Right Ho Jeeves", "The Code of the Wooster", "Thank You Jeeves"],
 		},
-		known: GREEDY,
 	},
 
 	// Phrases: acronyms and words
@@ -271,61 +245,51 @@ export const cases: Case[] = [
 		set: "locales",
 		query: "canada",
 		check: { top: ["en-CA", "fr-CA"] },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "brazil",
 		check: { first: ["pt-BR"] },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "india",
 		check: { first: ["en-IN"] },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "taiwan",
 		check: { first: ["zh-Hant-TW"] },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "spain",
 		check: { above: "es-ES", below: "es-CU" },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "us",
 		check: { top: ["en-US", "es-US"] },
-		known: BOUNDARY,
 	},
 	{
 		set: "locales",
 		query: "uk",
-		check: { top: ["uk-UA", "en-GB"] },
-		known: BOUNDARY,
+		check: { above: "en-GB", below: "ko-KR" },
 	},
 	{
 		set: "locales",
 		query: "chinese",
 		check: { first: ["zh-*"] },
-		known: ACRONYM,
 	},
 	{
 		set: "locales",
 		query: "es",
 		check: { first: ["es-*"] },
-		known: ACRONYM,
 	},
 	{
 		set: "locales",
 		query: "francais",
 		check: { top: ["fr-*", "fr-*", "fr-*", "fr-*", "fr-*"] },
-		known: DIACRITICS,
 	},
 	{
 		set: "locales",

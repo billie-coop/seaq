@@ -9,6 +9,7 @@ import { expect, test } from "vite-plus/test";
 import { seaq } from "../../src/index";
 import { cases } from "../usefulness/cases";
 import { judge, results, type Search } from "../usefulness/run";
+import { hitRate, sweeps } from "../usefulness/sweep";
 
 const v1: Search = (data, query, keys, fuzziness) =>
 	(seaqV1(data, query, keys, fuzziness || undefined) as unknown[]).slice(0, 10);
@@ -40,4 +41,22 @@ test("usefulness, seaq 1.x and 2", () => {
 	);
 	console.log(lines.join("\n"));
 	expect(rows.length).toBe(cases.length);
+});
+
+const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
+
+test("sweeps, seaq 1.x and 2", () => {
+	const lines = [
+		"| sweep | searches | 1.x first | 2 first | 1.x top 3 | 2 top 3 |",
+		"|---|---|---|---|---|---|",
+	];
+	for (const sweep of sweeps()) {
+		const old = hitRate(v1, sweep);
+		const now = hitRate(v2, sweep);
+		lines.push(
+			`| ${sweep.name} | ${sweep.probes.length} | ${pct(old.first)} | ${pct(now.first)} | ${pct(old.top3)} | ${pct(now.top3)} |`,
+		);
+	}
+	console.log(lines.join("\n"));
+	expect(lines.length).toBeGreaterThan(2);
 });

@@ -11,10 +11,8 @@ describe("characters whose lowercase form is longer (İ)", () => {
 
 	test("highlights stay inside the original value", () => {
 		const [result] = seaq(["xİİİy"], "İİy", { includeMatches: true });
-		expect(result?.matches[0]?.indices).toEqual([
-			[1, 2],
-			[4, 4],
-		]);
+		// "iiy" is found whole in "xiiiy", at 2
+		expect(result?.matches[0]?.indices).toEqual([[2, 4]]);
 	});
 
 	test("İ matches i, as with toLowerCase()", () => {
@@ -112,11 +110,11 @@ describe("swapped pairs after skipped text", () => {
 		}
 	});
 
-	test("a swap costs a little score", () => {
+	test("a swap costs score, but still matches", () => {
 		const [swapped] = seaq(["John Smith"], "msith", { includeMatches: true });
 		const [typed] = seaq(["John Smith"], "smith", { includeMatches: true });
 		expect(swapped?.score).toBeLessThan(typed?.score ?? 0);
-		expect(swapped?.score).toBeGreaterThan(0.5);
+		expect(swapped?.score).toBeGreaterThan(0.3);
 	});
 
 	test("a correctly spelled word later on beats an earlier swap", () => {

@@ -133,9 +133,17 @@ describe("scoreString", () => {
 		});
 	});
 
-	test("words matching the same characters cap target coverage at 1", () => {
-		// Each "aa" covers the whole target; uncapped, the score would be 1.28
-		expect(score("aa", "aa aa aa")).toBeCloseTo(0.86);
+	test("a word found only inside an earlier one adds nothing", () => {
+		// "or" is in "portland": it matches, but doesn't count as Oregon
+		expect(score("portland", "portland or")).toBeLessThan(
+			score("portland or x", "portland or"),
+		);
+		expect(score("aa x", "aa aa")).toBeLessThan(score("aa x", "aa"));
+	});
+
+	test("words overlapping in part cap target coverage at 1", () => {
+		// "ab" and "ba" share the "b"; their characters outnumber the target's
+		expect(score("aba", "ab ba")).toBeLessThanOrEqual(1);
 	});
 
 	describe("consecutive bonus after fuzzy skip", () => {
