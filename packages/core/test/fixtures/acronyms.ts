@@ -53,17 +53,33 @@ export const techTerms = [
 	"User Interface Design", // UI
 ];
 
-export const acronymCases: Array<{ query: string; list: string[]; expected: string }> = [
+export const acronymCases: Array<{
+	query: string;
+	list: string[];
+	expected: string;
+}> = [
 	{ query: "NYC", list: places, expected: "New York City" },
 	{ query: "LA", list: places, expected: "Los Angeles" },
 	{ query: "SF", list: places, expected: "San Francisco" },
 	{ query: "LV", list: places, expected: "Las Vegas" },
 	{ query: "SLC", list: places, expected: "Salt Lake City" },
 	{ query: "HiMi", list: places, expected: "Hillsdale Michigan" },
-	{ query: "IBM", list: companies, expected: "International Business Machines" },
-	{ query: "NASA", list: companies, expected: "National Aeronautics Space Administration" },
+	{
+		query: "IBM",
+		list: companies,
+		expected: "International Business Machines",
+	},
+	{
+		query: "NASA",
+		list: companies,
+		expected: "National Aeronautics Space Administration",
+	},
 	{ query: "FBI", list: companies, expected: "Federal Bureau Investigation" },
-	{ query: "API", list: techTerms, expected: "Application Programming Interface" },
+	{
+		query: "API",
+		list: techTerms,
+		expected: "Application Programming Interface",
+	},
 	{ query: "GUI", list: techTerms, expected: "Graphical User Interface" },
 	{ query: "CLI", list: techTerms, expected: "Command Line Interface" },
 	{ query: "TDD", list: techTerms, expected: "Test Driven Development" },

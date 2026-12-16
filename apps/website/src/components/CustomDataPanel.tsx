@@ -19,7 +19,11 @@ or a plain string array:
 
 ["New York City", "Los Angeles", "San Francisco"]`;
 
-export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelProps) {
+export function CustomDataPanel({
+	current,
+	onLoad,
+	onClear,
+}: CustomDataPanelProps) {
 	const [text, setText] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const fileInput = useRef<HTMLInputElement>(null);
@@ -38,7 +42,9 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
 		if (!file) return;
 		try {
 			const contents = await file.text();
-			setText(contents.length > 100_000 ? `${contents.slice(0, 100_000)}…` : contents);
+			setText(
+				contents.length > 100_000 ? `${contents.slice(0, 100_000)}…` : contents,
+			);
 			load(contents);
 		} catch {
 			setError(`Could not read ${file.name}.`);
@@ -50,7 +56,9 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
 	return (
 		<div className="space-y-3 rounded-md border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
 			<div className="flex items-baseline justify-between">
-				<h2 className="text-sm font-semibold text-gray-900 dark:text-white">Bring your own data</h2>
+				<h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+					Bring your own data
+				</h2>
 				<span className="text-xs text-(--site-muted)">
 					Parsed locally in your browser — your data never leaves the page.
 				</span>
@@ -63,8 +71,11 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
 						{current.keys.length > 0 && (
 							<>
 								{" "}
-								— searching <code className="text-xs">[{current.keys.join(", ")}]</code> (adjust
-								with the field checkboxes below)
+								— searching{" "}
+								<code className="text-xs">
+									[{current.keys.join(", ")}]
+								</code>{" "}
+								(adjust with the field checkboxes below)
 							</>
 						)}
 						{current.keys.length === 0 && " (plain strings)"}
@@ -84,9 +95,9 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
 			) : (
 				<>
 					<p className="text-xs text-gray-600 dark:text-gray-400">
-						Paste or upload a JSON <strong>array</strong> of homogeneous items — all strings, or all
-						objects with at least one string field (nesting and arrays are fine). Searchable fields
-						are detected automatically.
+						Paste or upload a JSON <strong>array</strong> of homogeneous items —
+						all strings, or all objects with at least one string field (nesting
+						and arrays are fine). Searchable fields are detected automatically.
 					</p>
 					<textarea
 						value={text}

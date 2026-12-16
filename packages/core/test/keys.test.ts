@@ -11,7 +11,10 @@ const person = {
 	active: true,
 	emails: [
 		{ email: "joe@test.com", meta: { provider: "test.com", confirmed: false } },
-		{ email: "joey@tester.com", meta: { provider: "tester.com", confirmed: true } },
+		{
+			email: "joey@tester.com",
+			meta: { provider: "tester.com", confirmed: true },
+		},
 	],
 	address: { line1: "1234 Main Street", line2: "Vancouver BC" },
 	tags: ["developer", "admin"],
@@ -21,8 +24,8 @@ const person = {
 
 /** The values `key` yields for `item` that `query` highlights (all values are searched as one string). */
 function found(item: unknown, key: string, query: string): string[] {
-	return seaq([item], query, { keys: [key], includeMatches: true }).flatMap((r) =>
-		r.matches.map((m) => m.value),
+	return seaq([item], query, { keys: [key], includeMatches: true }).flatMap(
+		(r) => r.matches.map((m) => m.value),
 	);
 }
 
@@ -36,13 +39,17 @@ describe("keys", () => {
 	test("null, undefined and missing values never match", () => {
 		for (const key of ["extra", "empty", "nothing", "name.deeper"]) {
 			for (const query of ["null", "undefined", "n"]) {
-				expect(seaq([person], query, { keys: [key], fuzziness: 0 })).toEqual([]);
+				expect(seaq([person], query, { keys: [key], fuzziness: 0 })).toEqual(
+					[],
+				);
 			}
 		}
 	});
 
 	test("dot paths into nested objects", () => {
-		expect(found(person, "address.line1", "1234 Main Street")).toContain("1234 Main Street");
+		expect(found(person, "address.line1", "1234 Main Street")).toContain(
+			"1234 Main Street",
+		);
 	});
 
 	test("an object at the end of the path is matched as JSON", () => {
@@ -52,8 +59,12 @@ describe("keys", () => {
 	});
 
 	test("arrays are walked at any level", () => {
-		expect(found(person, "emails.email", "joey@tester.com")).toContain("joey@tester.com");
-		expect(found(person, "emails.meta.provider", "test.com")).toContain("test.com");
+		expect(found(person, "emails.email", "joey@tester.com")).toContain(
+			"joey@tester.com",
+		);
+		expect(found(person, "emails.meta.provider", "test.com")).toContain(
+			"test.com",
+		);
 		expect(found(person, "emails.meta.confirmed", "false")).toContain("false");
 		expect(found(person, "tags", "admin")).toContain("admin");
 	});
@@ -61,7 +72,9 @@ describe("keys", () => {
 	test("null entries inside arrays are skipped", () => {
 		const item = { tags: [null, { name: "admin" }, undefined] };
 		expect(found(item, "tags.name", "admin")).toContain("admin");
-		expect(seaq([item], "null", { keys: ["tags.name"], fuzziness: 0 })).toEqual([]);
+		expect(seaq([item], "null", { keys: ["tags.name"], fuzziness: 0 })).toEqual(
+			[],
+		);
 		expect(seaq([item], "null", { keys: ["tags"], fuzziness: 0 })).toEqual([]);
 	});
 
@@ -76,8 +89,12 @@ describe("keys", () => {
 		const list = [null, undefined, person];
 		expect(seaq(list, "joe", { keys: ["name"] })).toEqual([person]);
 		for (const cache of [false, true]) {
-			expect(seaq([null, undefined], "null", { cache, fuzziness: 0 })).toEqual([]);
-			expect(seaq([null, undefined], "undefined", { cache, fuzziness: 0 })).toEqual([]);
+			expect(seaq([null, undefined], "null", { cache, fuzziness: 0 })).toEqual(
+				[],
+			);
+			expect(
+				seaq([null, undefined], "undefined", { cache, fuzziness: 0 }),
+			).toEqual([]);
 		}
 	});
 

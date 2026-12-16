@@ -37,13 +37,17 @@ describe("shorthand and acronyms", () => {
 
 	test("a prefix outranks scattered word starts", () => {
 		expect(seaq(["Sulz am Neckar", "Sandy"], "san")[0]).toBe("Sandy");
-		expect(seaq(["Nancy Thompson", "Nathan Fox"], "nath")[0]).toBe("Nathan Fox");
+		expect(seaq(["Nancy Thompson", "Nathan Fox"], "nath")[0]).toBe(
+			"Nathan Fox",
+		);
 	});
 
 	test('acronyms realign to word starts: "IDE"', () => {
 		// The earliest "d" is the end of "Integrated"; jumping to the start of
 		// "Development" earns the acronym bonus
-		expect(seaq(techTerms, "IDE")[0]).toBe("Integrated Development Environment");
+		expect(seaq(techTerms, "IDE")[0]).toBe(
+			"Integrated Development Environment",
+		);
 	});
 });
 
@@ -84,8 +88,12 @@ describe("word order", () => {
 	});
 
 	test("typed order scores higher than reversed", () => {
-		const inOrder = seaq(["Stephen Laughton"], "stephen laughton", { includeMatches: true })[0];
-		const reversed = seaq(["Stephen Laughton"], "laughton stephen", { includeMatches: true })[0];
+		const inOrder = seaq(["Stephen Laughton"], "stephen laughton", {
+			includeMatches: true,
+		})[0];
+		const reversed = seaq(["Stephen Laughton"], "laughton stephen", {
+			includeMatches: true,
+		})[0];
 		expect(inOrder?.score).toBeGreaterThan(reversed?.score ?? 0);
 	});
 
@@ -104,7 +112,9 @@ describe("word order", () => {
 			{ first: "Stephen", last: "Laughton" },
 			{ first: "Lauren", last: "Stephens" },
 		];
-		expect(seaq(contacts, "laughton steph", { keys: ["first", "last"] })[0]).toEqual({
+		expect(
+			seaq(contacts, "laughton steph", { keys: ["first", "last"] })[0],
+		).toEqual({
 			first: "Stephen",
 			last: "Laughton",
 		});
@@ -113,7 +123,9 @@ describe("word order", () => {
 
 describe("missing characters need fuzziness", () => {
 	test('"stevelaguht" has a "v" Stephen Laughton lacks: no strict match', () => {
-		expect(seaq(people, "stevelaguht", { fuzziness: 0 })).not.toContain("Stephen Laughton");
+		expect(seaq(people, "stevelaguht", { fuzziness: 0 })).not.toContain(
+			"Stephen Laughton",
+		);
 	});
 
 	test("the default fuzziness lets missing characters through", () => {
@@ -121,7 +133,9 @@ describe("missing characters need fuzziness", () => {
 	});
 
 	test('"stephin" (no "i" in Stephen Laughton) needs fuzziness', () => {
-		expect(seaq(people, "stephin", { fuzziness: 0 })).not.toContain("Stephen Laughton");
+		expect(seaq(people, "stephin", { fuzziness: 0 })).not.toContain(
+			"Stephen Laughton",
+		);
 		expect(seaq(people, "stephin")).toContain("Stephen Laughton");
 	});
 

@@ -124,7 +124,9 @@ describe("Feature: Fuzzy/Typo Tolerance", () => {
 	});
 
 	test('seaq finds the swap "jonh" even with fuzziness 0', () => {
-		const names = seaq(people, "jonh", { keys: ["name"], fuzziness: 0 }).map((r) => r.name);
+		const names = seaq(people, "jonh", { keys: ["name"], fuzziness: 0 }).map(
+			(r) => r.name,
+		);
 		expect(names.some((n) => n.includes("John"))).toBe(true);
 	});
 
@@ -139,7 +141,9 @@ describe("Feature: Fuzzy/Typo Tolerance", () => {
 		const ms = new MiniSearch({ fields: ["name"], storeFields: ["name"] });
 		ms.addAll(people);
 		// "jonh" is one edit from "jon", two from "john"
-		expect(ms.search("jonh", { fuzzy: 0.3 }).map((r) => r.name)).toEqual(["Jon Snow"]);
+		expect(ms.search("jonh", { fuzzy: 0.3 }).map((r) => r.name)).toEqual([
+			"Jon Snow",
+		]);
 	});
 
 	test('fuzzysort matches characters in order only, so not "jonh"', () => {
@@ -221,13 +225,19 @@ describe("Feature: Acronym Matching", () => {
 
 describe("Feature: Nested Object Access", () => {
 	test("seaq searches nested properties", () => {
-		const results = seaq(people, "New York", { keys: ["address.city"], fuzziness: 0 });
+		const results = seaq(people, "New York", {
+			keys: ["address.city"],
+			fuzziness: 0,
+		});
 		expect(results.length).toBe(2);
 		expect(results.every((r) => r.address.city === "New York")).toBe(true);
 	});
 
 	test("seaq searches deeply nested arrays", () => {
-		const results = seaq(nestedData, "bigcorp", { keys: ["emails.address"], fuzziness: 0 });
+		const results = seaq(nestedData, "bigcorp", {
+			keys: ["emails.address"],
+			fuzziness: 0,
+		});
 		expect(results.length).toBe(1);
 		expect(results[0]?.name).toBe("Charlie");
 	});
@@ -239,7 +249,9 @@ describe("Feature: Nested Object Access", () => {
 	});
 
 	test("fuse.js searches array fields", () => {
-		const results = new Fuse(nestedData, { keys: ["emails.address"] }).search("bigcorp");
+		const results = new Fuse(nestedData, { keys: ["emails.address"] }).search(
+			"bigcorp",
+		);
 		expect(results.some((r) => r.item.name === "Charlie")).toBe(true);
 	});
 
@@ -247,7 +259,8 @@ describe("Feature: Nested Object Access", () => {
 		const ms = new MiniSearch({
 			fields: ["city"],
 			storeFields: ["name"],
-			extractField: (doc, field) => (field === "city" ? doc.address.city : doc[field]),
+			extractField: (doc, field) =>
+				field === "city" ? doc.address.city : doc[field],
 		});
 		ms.addAll(people);
 		expect(ms.search("New York")).toHaveLength(2);
@@ -259,7 +272,9 @@ describe("Feature: Nested Object Access", () => {
 	});
 
 	test("fuzzysort needs a getter for array fields", () => {
-		expect(fuzzysort.go("bigcorp", nestedData, { key: "emails.address" }).length).toBe(0);
+		expect(
+			fuzzysort.go("bigcorp", nestedData, { key: "emails.address" }).length,
+		).toBe(0);
 		const results = fuzzysort.go("bigcorp", nestedData, {
 			key: (d) => d.emails.map((e) => e.address).join(" "),
 		});
@@ -276,27 +291,40 @@ describe("Feature: Nested Object Access", () => {
 
 describe("Feature: Multi-word Queries", () => {
 	test("seaq handles multi-word across fields", () => {
-		const results = seaq(people, "john new", { keys: ["name", "address.city"] });
-		expect(results.some((r) => r.name.includes("John") && r.address.city === "New York")).toBe(
-			true,
-		);
+		const results = seaq(people, "john new", {
+			keys: ["name", "address.city"],
+		});
+		expect(
+			results.some(
+				(r) => r.name.includes("John") && r.address.city === "New York",
+			),
+		).toBe(true);
 	});
 
 	test("fuse.js scores the whole query against each field", () => {
-		const results = new Fuse(people, { keys: ["name", "address.city"] }).search("john new");
+		const results = new Fuse(people, { keys: ["name", "address.city"] }).search(
+			"john new",
+		);
 		expect(results[0]?.item.name).toBe("John Smith");
 	});
 
 	test("fuzzysort handles multi-word across fields", () => {
-		const results = fuzzysort.go("john new", people, { keys: ["name", "address.city"] });
+		const results = fuzzysort.go("john new", people, {
+			keys: ["name", "address.city"],
+		});
 		expect(
-			results.some((r) => r.obj.name.includes("John") && r.obj.address.city === "New York"),
+			results.some(
+				(r) => r.obj.name.includes("John") && r.obj.address.city === "New York",
+			),
 		).toBe(true);
 	});
 
 	test("minisearch matches each word in any field", () => {
 		const flattened = people.map((p) => ({ ...p, city: p.address.city }));
-		const ms = new MiniSearch({ fields: ["name", "city"], storeFields: ["name", "city"] });
+		const ms = new MiniSearch({
+			fields: ["name", "city"],
+			storeFields: ["name", "city"],
+		});
 		ms.addAll(flattened);
 		expect(ms.search("john new")[0]?.name).toBe("John Smith");
 	});

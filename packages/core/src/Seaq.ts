@@ -1,5 +1,11 @@
 import { type Scored, scoreIndexed } from "./listIndex";
-import { charMask, lowercase, planQuery, type QueryPlan, scoreString } from "./score";
+import {
+	charMask,
+	lowercase,
+	planQuery,
+	type QueryPlan,
+	scoreString,
+} from "./score";
 
 export interface SeaqMatch {
 	/** The key that matched; `undefined` without `keys`. */
@@ -61,7 +67,11 @@ export function seaq<T>(
 	query: string,
 	options: SeaqOptions<T> & { includeMatches: true },
 ): SeaqResult<T>[];
-export function seaq<T>(list: Array<T>, query: string, options?: SeaqOptions<T>): Array<T>;
+export function seaq<T>(
+	list: Array<T>,
+	query: string,
+	options?: SeaqOptions<T>,
+): Array<T>;
 export function seaq<T>(
 	list: Array<T>,
 	query: string,
@@ -85,7 +95,15 @@ export function seaq<T>(
 
 	const { items: scored, maxScore } =
 		(cache ?? searchedBefore(list))
-			? scoreIndexed(list, plan, fuzziness, limit, threshold, JSON.stringify(keys) ?? "", prep)
+			? scoreIndexed(
+					list,
+					plan,
+					fuzziness,
+					limit,
+					threshold,
+					JSON.stringify(keys) ?? "",
+					prep,
+				)
 			: scoreScan(list, plan, fuzziness, prep, paths !== undefined);
 
 	const sorted = getTopN(scored, limit, maxScore * threshold);
@@ -159,9 +177,15 @@ function keylessString(item: unknown): string {
  * order, as the stable sort does when everything fits, so the result doesn't
  * depend on which items passed through the heap.
  */
-function getTopN<T>(items: Array<Scored<T>>, n: number, cutoff: number): Array<Scored<T>> {
+function getTopN<T>(
+	items: Array<Scored<T>>,
+	n: number,
+	cutoff: number,
+): Array<Scored<T>> {
 	if (items.length <= n) {
-		return items.filter((m) => m.score >= cutoff).sort((a, b) => b.score - a.score);
+		return items
+			.filter((m) => m.score >= cutoff)
+			.sort((a, b) => b.score - a.score);
 	}
 
 	// Min-heap of positions in `items`, worst at the root: lower score is
@@ -186,7 +210,9 @@ function getTopN<T>(items: Array<Scored<T>>, n: number, cutoff: number): Array<S
 		}
 	}
 
-	return heap.sort((a, b) => score(b) - score(a) || a - b).map((i) => items[i]!);
+	return heap
+		.sort((a, b) => score(b) - score(a) || a - b)
+		.map((i) => items[i]!);
 }
 
 type Worse = (a: number, b: number) => boolean;
@@ -224,7 +250,12 @@ function heapifyDown(heap: number[], worse: Worse): void {
 }
 
 /** Only called for values that scored > 0, so some position is found. */
-function singleMatch(value: string, plan: QueryPlan, fuzziness: number, score: number): SeaqMatch {
+function singleMatch(
+	value: string,
+	plan: QueryPlan,
+	fuzziness: number,
+	score: number,
+): SeaqMatch {
 	const positions: number[] = [];
 	scoreString(plan, value, lowercase(value), -1, fuzziness, positions);
 	return { value, indices: positionsToRanges(positions), score };
@@ -285,7 +316,12 @@ function joinedMatches(
 			if (positions[p]! < end) own.push(positions[p]! - start);
 		}
 		if (own.length > 0) {
-			matches.push({ key: valueKeys[v], value, indices: positionsToRanges(own), score });
+			matches.push({
+				key: valueKeys[v],
+				value,
+				indices: positionsToRanges(own),
+				score,
+			});
 		}
 		start = end + 1;
 	}
@@ -304,7 +340,12 @@ function collectLeaf(value: unknown, list: string[]): void {
 }
 
 /** Leaf values along `segments` as strings, walking into arrays at any level. */
-function collectValues(obj: unknown, segments: string[], segIdx: number, list: string[]): string[] {
+function collectValues(
+	obj: unknown,
+	segments: string[],
+	segIdx: number,
+	list: string[],
+): string[] {
 	if (segIdx >= segments.length) {
 		collectLeaf(obj, list);
 		return list;

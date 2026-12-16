@@ -30,7 +30,8 @@ function sampled<T>(fn: () => T): { result: T; ms: number } {
 	return { result, ms: times[SAMPLES >> 1] };
 }
 
-const fmt = (ms: number) => (ms < 1 ? `${(ms * 1000).toFixed(0)}µs` : `${ms.toFixed(2)}ms`);
+const fmt = (ms: number) =>
+	ms < 1 ? `${(ms * 1000).toFixed(0)}µs` : `${ms.toFixed(2)}ms`;
 
 interface Row {
 	lib: string;
@@ -40,7 +41,11 @@ interface Row {
 }
 
 /** A library's search, timed; `label` names a result for the table. */
-function run<R>(lib: string, search: () => readonly R[], label: (r: R) => string): Row {
+function run<R>(
+	lib: string,
+	search: () => readonly R[],
+	label: (r: R) => string,
+): Row {
 	const { ms, result } = sampled(search);
 	return { lib, ms, count: result.length, top3: result.slice(0, 3).map(label) };
 }
@@ -48,7 +53,12 @@ function run<R>(lib: string, search: () => readonly R[], label: (r: R) => string
 /** Several searches per sample (typing, changing data): the total, and per search. */
 function runEach(lib: string, searches: number, fn: () => void): Row {
 	const { ms } = sampled(fn);
-	return { lib, ms, count: searches, top3: [`(${fmt(ms / searches)} per search)`] };
+	return {
+		lib,
+		ms,
+		count: searches,
+		top3: [`(${fmt(ms / searches)} per search)`],
+	};
 }
 
 function printTable(title: string, rows: Row[]) {
@@ -79,7 +89,8 @@ const contactHaystack = ManyContacts.map(contactName);
 const cityHaystack = Cities.map((c) => `${c.name} ${c.state ?? ""}`);
 const contactDocs = (list: Contact[]) =>
 	list.map((c) => ({ givenName: c.givenName, familyName: c.familyName }));
-const cityDocs = () => Cities.map((c) => ({ name: c.name, state: c.state ?? "" }));
+const cityDocs = () =>
+	Cities.map((c) => ({ name: c.name, state: c.state ?? "" }));
 const textDocs = (texts: string[]) => texts.map((text) => ({ text }));
 
 function miniSearchOf(docs: Record<string, string>[]) {
@@ -98,7 +109,10 @@ function lunrOf(docs: Record<string, string>[]) {
 
 function uFuzzyRanked(haystack: string[], q: string): number[] {
 	const [idxs, , order] = new uFuzzy().search(haystack, q);
-	return (order ? order.map((o) => idxs?.[o] as number) : (idxs ?? [])).slice(0, 10);
+	return (order ? order.map((o) => idxs?.[o] as number) : (idxs ?? [])).slice(
+		0,
+		10,
+	);
 }
 
 /** Every library searching a plain string list, building any index per search. */
@@ -118,7 +132,8 @@ function stringRows(list: string[], q: string): Row[] {
 		),
 		run(
 			"minisearch",
-			() => miniSearchOf(textDocs(list)).search(q, { prefix: true, fuzzy: 0.2 }),
+			() =>
+				miniSearchOf(textDocs(list)).search(q, { prefix: true, fuzzy: 0.2 }),
 			(r) => r.text as string,
 		),
 		run(
@@ -188,7 +203,10 @@ describe("small lists", () => {
 			"tests/App.test.tsx",
 			"tests/utils.test.ts",
 		];
-		printTable('File picker: "btn" across 21 paths (cold start)', stringRows(files, "btn"));
+		printTable(
+			'File picker: "btn" across 21 paths (cold start)',
+			stringRows(files, "btn"),
+		);
 	});
 });
 
@@ -219,7 +237,10 @@ test("acronyms: query → expected first result", () => {
 	const libs: Array<[string, (q: string) => string[]]> = [
 		["seaq", (q) => seaq(terms, q)],
 		["fuzzysort", (q) => fuzzysort.go(q, terms).map((r) => r.target)],
-		["fuse.js", (q) => new Fuse(terms, { threshold: 0.6 }).search(q).map((r) => r.item)],
+		[
+			"fuse.js",
+			(q) => new Fuse(terms, { threshold: 0.6 }).search(q).map((r) => r.item),
+		],
 		[
 			"minisearch",
 			(q) =>
@@ -227,16 +248,26 @@ test("acronyms: query → expected first result", () => {
 					.search(q, { prefix: true, fuzzy: 0.2 })
 					.map((r) => r.text),
 		],
-		["ufuzzy", (q) => (new uFuzzy().search(terms, q)[0] ?? []).map((i) => terms[i])],
+		[
+			"ufuzzy",
+			(q) => (new uFuzzy().search(terms, q)[0] ?? []).map((i) => terms[i]),
+		],
 	];
 
-	console.log(`\n  ${"Query".padEnd(6)} ${libs.map(([name]) => name.padEnd(16)).join(" ")}`);
+	console.log(
+		`\n  ${"Query".padEnd(6)} ${libs.map(([name]) => name.padEnd(16)).join(" ")}`,
+	);
 	const correct = new Map<string, number>();
 	for (const q of queries) {
 		const cells = libs.map(([name, search]) => {
 			const first = search(q)[0];
-			if (first === expected[q]) correct.set(name, (correct.get(name) ?? 0) + 1);
-			return first === expected[q] ? "✓" : first ? `✗ "${first.slice(0, 12)}…"` : "✗ (nothing)";
+			if (first === expected[q])
+				correct.set(name, (correct.get(name) ?? 0) + 1);
+			return first === expected[q]
+				? "✓"
+				: first
+					? `✗ "${first.slice(0, 12)}…"`
+					: "✗ (nothing)";
 		});
 		console.log(`  ${q.padEnd(6)} ${cells.map((c) => c.padEnd(16)).join(" ")}`);
 	}
@@ -250,20 +281,31 @@ describe("cold start", { timeout: 60_000 }, () => {
 	test('10K contacts, "nath"', () => {
 		const q = "nath";
 		printTable('10K contacts, cold start for "nath"', [
-			run("seaq", () => seaq(ManyContacts, q, { keys: contactKeys, cache: false }), contactName),
+			run(
+				"seaq",
+				() => seaq(ManyContacts, q, { keys: contactKeys, cache: false }),
+				contactName,
+			),
 			run(
 				"fuzzysort",
-				() => fuzzysortCold(() => fuzzysort.go(q, ManyContacts, { keys: contactKeys })),
+				() =>
+					fuzzysortCold(() =>
+						fuzzysort.go(q, ManyContacts, { keys: contactKeys }),
+					),
 				(r) => contactName(r.obj),
 			),
 			run(
 				"fuse.js",
-				() => new Fuse(ManyContacts, { keys: contactKeys }).search(q).slice(0, 10),
+				() =>
+					new Fuse(ManyContacts, { keys: contactKeys }).search(q).slice(0, 10),
 				(r) => contactName(r.item),
 			),
 			run(
 				"minisearch",
-				() => miniSearchOf(contactDocs(ManyContacts)).search(q, { prefix: true }).slice(0, 10),
+				() =>
+					miniSearchOf(contactDocs(ManyContacts))
+						.search(q, { prefix: true })
+						.slice(0, 10),
 				(r) => `${r.givenName} ${r.familyName}`,
 			),
 			run(
@@ -334,7 +376,11 @@ test("scaling: the same call from 20 to 20K cities", () => {
 
 test('nested objects: "acme" in company.name and emails.address', () => {
 	const crm = [
-		{ name: "Alice Chen", company: { name: "Acme Corp" }, emails: [{ address: "alice@acme.com" }] },
+		{
+			name: "Alice Chen",
+			company: { name: "Acme Corp" },
+			emails: [{ address: "alice@acme.com" }],
+		},
 		{
 			name: "Bob Martinez",
 			company: { name: "TechStart" },
@@ -355,7 +401,11 @@ test('nested objects: "acme" in company.name and emails.address', () => {
 			company: { name: "MegaInc" },
 			emails: [{ address: "eva.j@megainc.com" }, { address: "evaj@yahoo.com" }],
 		},
-		{ name: "Frank Liu", company: { name: "Acme Corp" }, emails: [{ address: "frank@acme.com" }] },
+		{
+			name: "Frank Liu",
+			company: { name: "Acme Corp" },
+			emails: [{ address: "frank@acme.com" }],
+		},
 		{
 			name: "Grace Park",
 			company: { name: "StartupCo" },
@@ -367,13 +417,16 @@ test('nested objects: "acme" in company.name and emails.address', () => {
 			emails: [{ address: "hzhang@bigcorp.com" }],
 		},
 	];
-	const emails = (c: (typeof crm)[number]) => c.emails.map((e) => e.address).join(" ");
+	const emails = (c: (typeof crm)[number]) =>
+		c.emails.map((e) => e.address).join(" ");
 	const flat = crm.map((c) => `${c.company.name} ${emails(c)}`);
 
 	const found: Array<[string, string[], string]> = [
 		[
 			"seaq",
-			seaq(crm, "acme", { keys: ["company.name", "emails.address"] }).map((c) => c.name),
+			seaq(crm, "acme", { keys: ["company.name", "emails.address"] }).map(
+				(c) => c.name,
+			),
 			"",
 		],
 		[
@@ -385,12 +438,16 @@ test('nested objects: "acme" in company.name and emails.address', () => {
 		],
 		[
 			"fuzzysort",
-			fuzzysort.go("acme", crm, { keys: ["company.name", emails] }).map((r) => r.obj.name),
+			fuzzysort
+				.go("acme", crm, { keys: ["company.name", emails] })
+				.map((r) => r.obj.name),
 			"[array needs a getter]",
 		],
 		[
 			"minisearch",
-			miniSearchOf(crm.map((c) => ({ companyName: c.company.name, emails: emails(c) })))
+			miniSearchOf(
+				crm.map((c) => ({ companyName: c.company.name, emails: emails(c) })),
+			)
 				.search("acme", { prefix: true, fuzzy: 0.2 })
 				.map((r) => crm[r.id].name),
 			"[flattened in this example]",
@@ -403,7 +460,9 @@ test('nested objects: "acme" in company.name and emails.address', () => {
 	];
 	console.log("");
 	for (const [lib, names, note] of found) {
-		console.log(`  ${`${lib}:`.padEnd(12)}${names.join(", ")} (${names.length} results) ${note}`);
+		console.log(
+			`  ${`${lib}:`.padEnd(12)}${names.join(", ")} (${names.length} results) ${note}`,
+		);
 	}
 	expect(found[0][1]).toEqual(["Alice Chen", "Frank Liu"]);
 });
@@ -416,20 +475,24 @@ test("changing data: 500 items, the dataset alternates each search", () => {
 	printTable("500 items, dataset changes each search (5 searches)", [
 		// cache: false: data that changes every search usually arrives as a new array
 		runEach("seaq", n, () => {
-			for (const ds of datasets) seaq(ds, "john", { keys: contactKeys, cache: false });
+			for (const ds of datasets)
+				seaq(ds, "john", { keys: contactKeys, cache: false });
 		}),
 		runEach("fuzzysort", n, () => {
 			for (const ds of datasets)
 				fuzzysortCold(() => fuzzysort.go("john", ds, { keys: contactKeys }));
 		}),
 		runEach("fuse.js", n, () => {
-			for (const ds of datasets) new Fuse(ds, { keys: contactKeys }).search("john");
+			for (const ds of datasets)
+				new Fuse(ds, { keys: contactKeys }).search("john");
 		}),
 		runEach("minisearch", n, () => {
-			for (const ds of datasets) miniSearchOf(contactDocs(ds)).search("john", { prefix: true });
+			for (const ds of datasets)
+				miniSearchOf(contactDocs(ds)).search("john", { prefix: true });
 		}),
 		runEach("ufuzzy", n, () => {
-			for (const ds of datasets) new uFuzzy().search(ds.map(contactName), "john");
+			for (const ds of datasets)
+				new uFuzzy().search(ds.map(contactName), "john");
 		}),
 	]);
 });
@@ -447,7 +510,11 @@ describe("10K contacts with indexes built", { timeout: 60_000 }, () => {
 		printTable('10K contacts, index built, search "nath"', [
 			// The default indexes an array on its second search, so this reuses it
 			run("seaq", () => seaq(ManyContacts, q, { keys: contactKeys }), first),
-			run("seaq no index", () => seaq(ManyContacts, q, { keys: contactKeys, cache: false }), first),
+			run(
+				"seaq no index",
+				() => seaq(ManyContacts, q, { keys: contactKeys, cache: false }),
+				first,
+			),
 			run(
 				"fuzzysort",
 				() => fuzzysort.go(q, snapshot),
@@ -484,7 +551,8 @@ describe("10K contacts with indexes built", { timeout: 60_000 }, () => {
 				for (const q of keys) seaq(ManyContacts, q, { keys: contactKeys });
 			}),
 			runEach("seaq no index", n, () => {
-				for (const q of keys) seaq(ManyContacts, q, { keys: contactKeys, cache: false });
+				for (const q of keys)
+					seaq(ManyContacts, q, { keys: contactKeys, cache: false });
 			}),
 			runEach("fuzzysort", n, () => {
 				for (const q of keys) fuzzysort.go(q, snapshot);
@@ -509,17 +577,27 @@ describe("v1 vs v2, 20K cities, fuzziness 0, no index", () => {
 	const keys = ["name", "state"];
 	const header = (title: string, cols: string[]) => {
 		console.log(`\n  ${title} (median of ${SAMPLES} runs)`);
-		console.log(`  ${"Query".padEnd(14)} ${cols.map((c) => c.padStart(10)).join(" ")}`);
+		console.log(
+			`  ${"Query".padEnd(14)} ${cols.map((c) => c.padStart(10)).join(" ")}`,
+		);
 	};
 	const line = (q: string, cells: Array<string | number>) =>
-		console.log(`  ${`"${q}"`.padEnd(14)} ${cells.map((c) => String(c).padStart(10)).join(" ")}`);
+		console.log(
+			`  ${`"${q}"`.padEnd(14)} ${cells.map((c) => String(c).padStart(10)).join(" ")}`,
+		);
 
 	test("scoring every match", () => {
 		header("Scoring engine", ["v1 time", "v1 #", "v2 time", "v2 #", "speedup"]);
 		for (const q of ["san", "new york", "los ang"]) {
 			const v1 = sampled(() => seaqV1(Cities, q, keys) as unknown[]);
 			const v2 = sampled(() =>
-				seaq(Cities, q, { keys, fuzziness: 0, limit: Infinity, threshold: 0, cache: false }),
+				seaq(Cities, q, {
+					keys,
+					fuzziness: 0,
+					limit: Infinity,
+					threshold: 0,
+					cache: false,
+				}),
 			);
 			line(q, [
 				fmt(v1.ms),
@@ -540,10 +618,20 @@ describe("v1 vs v2, 20K cities, fuzziness 0, no index", () => {
 			"speedup",
 		]);
 		for (const q of ["san", "na", "los ang"]) {
-			const v1 = sampled(() => (seaqV1(Cities, q, keys) as unknown[]).slice(0, 10));
+			const v1 = sampled(() =>
+				(seaqV1(Cities, q, keys) as unknown[]).slice(0, 10),
+			);
 			const v1All = (seaqV1(Cities, q, keys) as unknown[]).length;
-			const v2 = sampled(() => seaq(Cities, q, { keys, fuzziness: 0, cache: false }));
-			line(q, [fmt(v1.ms), v1All, fmt(v2.ms), v2.result.length, `${(v1.ms / v2.ms).toFixed(1)}x`]);
+			const v2 = sampled(() =>
+				seaq(Cities, q, { keys, fuzziness: 0, cache: false }),
+			);
+			line(q, [
+				fmt(v1.ms),
+				v1All,
+				fmt(v2.ms),
+				v2.result.length,
+				`${(v1.ms / v2.ms).toFixed(1)}x`,
+			]);
 		}
 	});
 });

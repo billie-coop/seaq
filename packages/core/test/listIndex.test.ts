@@ -55,12 +55,16 @@ for (const fuzziness of [0, 0.2, 0.5, 1]) {
 describe("list index matches the unindexed scan", () => {
 	test.each(optionGrid)("contacts joined %o", (opts) => {
 		for (const q of queries) {
-			compare(contacts, q, { ...opts, keys: ["givenName", "familyName", "emailAddresses.email"] });
+			compare(contacts, q, {
+				...opts,
+				keys: ["givenName", "familyName", "emailAddresses.email"],
+			});
 		}
 	});
 
 	test.each(optionGrid)("cities joined %o", (opts) => {
-		for (const q of queries) compare(cities, q, { ...opts, keys: ["name", "state"] });
+		for (const q of queries)
+			compare(cities, q, { ...opts, keys: ["name", "state"] });
 	});
 
 	test.each(optionGrid)("string array %o", (opts) => {
@@ -80,9 +84,19 @@ describe("list index matches the unindexed scan", () => {
 	});
 
 	test("keyless mixed values (numbers, objects, null holes)", () => {
-		const mixed: unknown[] = [12345, "alpha", null, { a: "beta" }, undefined, "alphabet", 999, ""];
+		const mixed: unknown[] = [
+			12345,
+			"alpha",
+			null,
+			{ a: "beta" },
+			undefined,
+			"alphabet",
+			999,
+			"",
+		];
 		for (const fuzziness of [0, 0.3]) {
-			for (const q of ["alp", "99", "beta", "b"]) compare(mixed, q, { fuzziness });
+			for (const q of ["alp", "99", "beta", "b"])
+				compare(mixed, q, { fuzziness });
 		}
 	});
 });
@@ -90,10 +104,26 @@ describe("list index matches the unindexed scan", () => {
 describe("typing (strict narrowing) stays exact", () => {
 	test("keystroke sequences, including backspaces and jumps", () => {
 		const list = contacts.slice();
-		const sequence = ["n", "na", "nat", "nata", "nat", "nath", "nath ", "nath f", "x", "na", "NA"];
+		const sequence = [
+			"n",
+			"na",
+			"nat",
+			"nata",
+			"nat",
+			"nath",
+			"nath ",
+			"nath f",
+			"x",
+			"na",
+			"NA",
+		];
 		for (const fuzziness of [0, 0.2]) {
 			for (const q of sequence) {
-				compare(list, q, { keys: ["givenName", "familyName"], fuzziness, limit: Infinity });
+				compare(list, q, {
+					keys: ["givenName", "familyName"],
+					fuzziness,
+					limit: Infinity,
+				});
 				compare(list, q, { keys: ["givenName", "familyName"], fuzziness });
 			}
 		}
@@ -102,8 +132,16 @@ describe("typing (strict narrowing) stays exact", () => {
 	test("narrowing is not reused across different keys", () => {
 		const list = contacts.slice();
 		compare(list, "na", { keys: ["givenName"], fuzziness: 0, limit: Infinity });
-		compare(list, "nat", { keys: ["familyName"], fuzziness: 0, limit: Infinity });
-		compare(list, "nath", { keys: ["givenName"], fuzziness: 0, limit: Infinity });
+		compare(list, "nat", {
+			keys: ["familyName"],
+			fuzziness: 0,
+			limit: Infinity,
+		});
+		compare(list, "nath", {
+			keys: ["givenName"],
+			fuzziness: 0,
+			limit: Infinity,
+		});
 	});
 });
 

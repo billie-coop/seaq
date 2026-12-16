@@ -2,8 +2,20 @@ import { describe, expect, test } from "vite-plus/test";
 import { lowercase, planQuery, scoreString } from "../src/score";
 
 /** Score one target the way seaq scores an item's search string. */
-function score(target: string, query: string, fuzziness = 0, positions?: number[]): number {
-	return scoreString(planQuery(query), target, lowercase(target), -1, fuzziness, positions);
+function score(
+	target: string,
+	query: string,
+	fuzziness = 0,
+	positions?: number[],
+): number {
+	return scoreString(
+		planQuery(query),
+		target,
+		lowercase(target),
+		-1,
+		fuzziness,
+		positions,
+	);
 }
 
 describe("scoreString", () => {
