@@ -18,9 +18,7 @@ export function DatasetPicker({ selected, onChange, customLabel }: DatasetPicker
     }`;
   return (
     <div className="flex flex-wrap gap-2">
-      <span className="self-center text-sm font-medium text-gray-500 dark:text-gray-400">
-        Dataset:
-      </span>
+      <span className="self-center text-sm font-medium text-(--site-muted)">Dataset:</span>
       {datasetKeys.map((key) => (
         <button key={key} type="button" onClick={() => onChange(key)} className={buttonClass(key)}>
           {datasets[key].label}

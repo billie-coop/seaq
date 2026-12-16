@@ -51,7 +51,7 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
     <div className="space-y-3 rounded-md border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Bring your own data</h2>
-        <span className="text-xs text-gray-500 dark:text-gray-400">
+        <span className="text-xs text-(--site-muted)">
           Parsed locally in your browser — your data never leaves the page.
         </span>
       </div>
@@ -64,7 +64,7 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
               <>
                 {' '}
                 — searching <code className="text-xs">[{current.keys.join(', ')}]</code> (adjust
-                with the field checkboxes above)
+                with the field checkboxes below)
               </>
             )}
             {current.keys.length === 0 && ' (plain strings)'}
@@ -94,7 +94,7 @@ export function CustomDataPanel({ current, onLoad, onClear }: CustomDataPanelPro
             placeholder={PLACEHOLDER}
             spellCheck={false}
             rows={8}
-            className="w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-xs text-gray-900 placeholder:text-gray-400 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500"
+            className="w-full rounded-md border border-gray-300 bg-white p-2 font-mono text-xs text-gray-900 placeholder:text-(--site-muted) dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
           />
           <div className="flex items-center gap-2">
             <button

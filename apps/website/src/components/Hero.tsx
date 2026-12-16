@@ -44,7 +44,7 @@ export function Hero() {
           </a>
         </div>
       </div>
-      <pre className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-900 p-4 text-xs leading-relaxed text-gray-100 shadow-sm dark:border-gray-700">
+      <pre className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-100 p-4 text-xs leading-relaxed shadow-sm dark:border-gray-700 dark:bg-gray-900">
         <code>{QUICKSTART}</code>
       </pre>
     </section>

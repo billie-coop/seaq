@@ -379,7 +379,13 @@ export function App() {
           <Hero />
 
           <section className="playground-container" aria-label="Live search playground">
-            <div className="mb-6 space-y-4">
+            <h2 className="text-xl font-semibold tracking-tight">Playground</h2>
+            <p className="mt-1 mb-4 max-w-[90ch] text-sm text-pretty text-(--site-muted)">
+              Compare how you’d write the same query in each library. Switch datasets to see how
+              search time scales with array size. Timings are rough because all the libraries run
+              together on this page.
+            </p>
+            <div className="mb-5 space-y-3">
               <SearchInput value={query} onChange={setQuery} />
               <DatasetPicker
                 selected={dataset}
@@ -418,9 +424,7 @@ export function App() {
                       <span>
                         {k}
                         {rawDs.keys.includes(k) && (
-                          <span className="ml-0.5 text-[10px] text-gray-500 dark:text-gray-400">
-                            (default)
-                          </span>
+                          <span className="ml-0.5 text-xs text-(--site-muted)">(default)</span>
                         )}
                       </span>
                     </label>
@@ -428,21 +432,21 @@ export function App() {
                 </div>
               )}
               {ds.data.length > 0 && (
-                <details className="rounded-md border border-gray-200 bg-gray-900 dark:border-gray-700">
-                  <summary className="cursor-pointer select-none px-4 py-2 text-xs text-gray-400 hover:text-gray-300">
+                <details className="rounded-md border border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900">
+                  <summary className="cursor-pointer select-none px-4 py-2 text-xs text-gray-700 hover:text-gray-900 dark:text-gray-200 dark:hover:text-white">
                     <span className="font-medium">Sample entry</span>
                     {ds.keys.length > 0 && (
-                      <span className="ml-2 text-gray-500">keys: [{ds.keys.join(', ')}]</span>
+                      <span className="ml-2 text-(--site-muted)">keys: [{ds.keys.join(', ')}]</span>
                     )}
                   </summary>
-                  <pre className="overflow-x-auto whitespace-pre border-t border-gray-800 px-4 py-3 text-xs leading-relaxed text-gray-100">
+                  <pre className="overflow-x-auto whitespace-pre border-t border-gray-200 px-4 py-3 text-xs leading-relaxed dark:border-gray-700">
                     <code>{JSON.stringify(ds.data[0], null, 2)}</code>
                   </pre>
                 </details>
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {engineOrder.map((engine) => (
                 <ResultsColumn
                   key={engine}

@@ -129,7 +129,7 @@ export function Reference() {
       <div className="reference-layout">
         <nav className="hidden w-56 shrink-0 lg:block" aria-label="Table of contents">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-8">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-(--site-muted)">
               On this page
             </p>
             <ul className="space-y-1 border-l border-gray-200 text-sm dark:border-gray-800">
@@ -142,7 +142,7 @@ export function Reference() {
                     } ${
                       activeId === entry.id
                         ? 'toc-active font-medium'
-                        : 'border-transparent text-gray-500 hover:border-gray-400 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
+                        : 'border-transparent text-(--site-muted) hover:border-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                     }`}
                   >
                     {entry.text}
@@ -154,7 +154,7 @@ export function Reference() {
         </nav>
         <article
           ref={articleRef}
-          className="reference-prose prose prose-slate dark:prose-invert min-w-0 max-w-[52rem] flex-1 prose-headings:scroll-mt-24 prose-pre:border prose-pre:border-gray-700/60 prose-pre:bg-gray-900 prose-pre:text-gray-100 prose-pre:shadow-sm prose-code:before:content-none prose-code:after:content-none"
+          className="reference-prose prose prose-slate dark:prose-invert min-w-0 max-w-[52rem] flex-1 prose-headings:scroll-mt-24 prose-pre:border prose-pre:border-(--site-border) prose-pre:bg-gray-100 prose-pre:text-(--site-text) prose-pre:shadow-sm dark:prose-pre:bg-gray-900 prose-code:before:content-none prose-code:after:content-none"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: rendering our own README from this repo, not user input
           dangerouslySetInnerHTML={{ __html: referenceHtml }}
         />
